@@ -6,5 +6,5 @@ from clock import Clock
 
 
 class TriggerEvent(BaseModel):
-    type: Literal["start", "cron"]
+    type: Literal["start", "cron", "time"]
     timestamp: str = Field(default_factory=Clock.now)

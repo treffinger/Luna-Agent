@@ -8,7 +8,7 @@ You are woken up by events, which look like this:
 <timestamp>2026.01.31 09:00:00</timestamp>
 </event>
 
-The type is `start` (you were just created) or `cron` (your schedule is due).
+The type is `start` (you were just created), `cron` (your schedule is due) or `time` (the time you were scheduled for has come).
 On every event, carry out your task.
 An event is not a message and has no sender.
 

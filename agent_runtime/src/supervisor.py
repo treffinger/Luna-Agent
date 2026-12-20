@@ -8,7 +8,7 @@ from activity_publisher import ActivityPublisher
 from agent import Agent
 from communication import CommunicationPolicy
 from context_renderer import ContextRenderer
-from hooks.cron_hook import CronHook
+from hooks import CronHook, TimeHook
 from loaders import ConfigLoader, SkillLoader
 from logger import logger
 from memory import MemoryStore, MemoryStoreError
@@ -132,7 +132,7 @@ class Supervisor:
         cron = CronHook("*/15 * * * *")
         cron.start(agent.add_event_to_queue)
 
-    def invoke_subagent(self, task: str, description: str, cron: str | None) -> str:
+    def invoke_subagent(self, task: str, description: str, cron: str | None, time: str | None) -> str:
         agent_id = str(uuid4())
         prompt = self._load_prompt(
             ["subagent", "messaging", "reporting", "events", "memories", "skills_subagent"]
@@ -167,6 +167,10 @@ class Supervisor:
             subagent.cron = cron
             subagent.hook = CronHook(cron)
             subagent.hook.start(agent.add_event_to_queue)
+        elif time:
+            subagent.time = time
+            subagent.hook = TimeHook(time)
+            subagent.hook.start(agent.add_event_to_queue)
         else:
             agent.add_event_to_queue(TriggerEvent(type="start"))
 
@@ -195,6 +199,7 @@ class Supervisor:
         subagent.hook.stop()
         subagent.hook = None
         subagent.cron = None
+        subagent.time = None
         return True
 
     def _load_prompt(self, prompt_parts: list[str]) -> str:

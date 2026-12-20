@@ -11,4 +11,5 @@ class Subagent(BaseModel):
     description: str
     agent: Agent
     cron: str | None = None
+    time: str | None = None
     hook: BaseHook | None = None
