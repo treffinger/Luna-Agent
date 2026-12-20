@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, override
 
 from croniter import CroniterBadDateError, croniter
 from pydantic import BaseModel, Field
-from datetime import datetime
+
+from clock import Clock
+
 from .tool import Tool
 
 if TYPE_CHECKING:
@@ -23,25 +26,33 @@ class InvokeSubagentArgs(BaseModel):
     )
     time_hook: str | None = Field(
         default=None,
-        description="ISO 8601 date and time. e.g. '2026-12-20T15:10+01:00'. If set, the agent will be invoked at exactly this time",
+        description="ISO 8601 date and time in the future, e.g. '2026-12-20T15:10'. If set, the agent is invoked once at this time instead of immediately",
     )
 
 
 class InvokeSubagent(Tool[InvokeSubagentArgs]):
     def __init__(self, supervisor: Supervisor) -> None:
-        super().__init__("invoke_subagent", "Create a new agent with the given prompt", InvokeSubagentArgs)
+        super().__init__(
+            "invoke_subagent",
+            "Create a new agent with the given prompt. It can have only one hook: set cron_hook or time_hook, not both",
+            InvokeSubagentArgs,
+        )
         self._supervisor = supervisor
 
     @override
     def _main(self, args: InvokeSubagentArgs) -> str:
         cron = args.cron_hook
+        time = args.time_hook
+
         if cron and not self._is_valid_cron(cron):
             return json.dumps({"error": "Invalid cron expression. Use 5 fields, e.g. '0 9 * * 1-5'."})
 
-        time = args.time_hook
-        if time and not self._is_valid_time(time):
+        if cron and time:
+            return json.dumps({"error": "Set either cron_hook or time_hook, not both."})
+
+        if time and not self._is_future_time(time):
             return json.dumps(
-                {"error": "Invalid time expression. ISO 8601 date and time. e.g. '2026-12-20T15:10+01:00'."}
+                {"error": "Invalid time. Use an ISO 8601 date and time in the future, e.g. '2026-12-20T15:10'."}
             )
 
         agent_id = self._supervisor.invoke_subagent(args.prompt, args.description, cron, time)
@@ -57,9 +68,9 @@ class InvokeSubagent(Tool[InvokeSubagentArgs]):
             return False
         return True
 
-    def _is_valid_time(self, time: str) -> bool:
+    def _is_future_time(self, time: str) -> bool:
         try:
-            datetime.fromisoformat(time)
+            target = Clock.parse(time)
         except ValueError:
             return False
-        return True
+        return target > datetime.now(UTC)
