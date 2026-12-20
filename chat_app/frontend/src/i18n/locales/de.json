@@ -1,0 +1,55 @@
+{
+  "login": {
+    "title": "Willkommen zurück",
+    "subtitle": "Gib dein Passwort ein, um {name} zu öffnen.",
+    "passwordLabel": "Passwort",
+    "passwordPlaceholder": "Dein Passwort",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "submit": "Anmelden",
+    "submitting": "Anmelden …",
+    "wrongPassword": "Das Passwort ist nicht korrekt.",
+    "failed": "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.",
+    "footer": "{name} · KI-Assistent"
+  },
+  "chat": {
+    "inputLabel": "Nachricht an {name}",
+    "inputPlaceholder": "Frag {name} …",
+    "attach": "Dateien anhängen",
+    "send": "Senden",
+    "selectedFiles": "Ausgewählte Dateien",
+    "removeFile": "{name} entfernen",
+    "uploading": "Lädt hoch …",
+    "tooLarge": "Die Dateien sind zusammen zu groß.",
+    "sendFailed": "Senden fehlgeschlagen.",
+    "logout": "Abmelden"
+  },
+  "settings": {
+    "open": "Einstellungen",
+    "close": "Einstellungen schließen",
+    "title": "Einstellungen",
+    "notifications": {
+      "title": "Benachrichtigungen",
+      "loading": "Prüfe …",
+      "on": "Du wirst über neue Nachrichten und Reaktionen benachrichtigt, solange {name} nicht geöffnet ist.",
+      "off": "Lass dich über neue Nachrichten und Reaktionen benachrichtigen, solange {name} nicht geöffnet ist.",
+      "blocked": "Benachrichtigungen sind blockiert. Erlaube sie in den Browser-Einstellungen für diese Seite.",
+      "needs-install": "Auf iPhone und iPad musst du {name} zuerst zum Home-Bildschirm hinzufügen und dann von dort öffnen.",
+      "unsupported": "Dieser Browser unterstützt keine Benachrichtigungen.",
+      "failed": "Das hat nicht geklappt. Bitte versuche es erneut."
+    }
+  },
+  "receipt": {
+    "delivered": "Empfangen",
+    "read": "Gelesen"
+  },
+  "status": {
+    "thinking": "Denkt nach",
+    "terminal": "Arbeitet im Terminal",
+    "browser": "Nutzt den Browser",
+    "working": "Arbeitet"
+  },
+  "activity": {
+    "tasks": "{count} Aufgabe aktiv | {count} Aufgaben aktiv"
+  }
+}

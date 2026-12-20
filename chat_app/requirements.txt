@@ -1,0 +1,6 @@
+Flask
+gunicorn
+pika
+pydantic
+pywebpush
+PyYAML

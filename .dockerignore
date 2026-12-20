@@ -1,0 +1,12 @@
+.git/
+.venv/
+venv/
+**/.venv/
+**/__pycache__/
+**/.DS_Store
+**/.env
+**/node_modules/
+config.yml
+data/
+chat_app/frontend/dist/
+chat_app/src/static/

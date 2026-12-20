@@ -1,0 +1,16 @@
+# Events
+
+Your task is described in the Task section below.
+You are woken up by events, which look like this:
+
+<event>
+<type>cron</type>
+<timestamp>2026.01.31 09:00:00</timestamp>
+</event>
+
+The type is `start` (you were just created) or `cron` (your schedule is due).
+On every event, carry out your task.
+An event is not a message and has no sender.
+
+Report the result to the orchestrator as your final response.
+If there is nothing to report, respond with exactly `NO_REPLY`.

@@ -1,0 +1,26 @@
+[dependency-groups]
+dev = [
+  "black",
+  "isort"
+]
+
+[tool.black]
+line-length = 120
+
+[tool.isort]
+profile = "black"
+line_length = 120
+src_paths = [
+  "agent_runtime/*",
+  "asterisk/*",
+  "chat_app/*",
+  "packages/*",
+  "terminal_workspace/*"
+]
+
+[tool.pyright]
+executionEnvironments = [
+  { root = "agent_runtime/src" },
+  { root = "chat_app/src" },
+  { root = "terminal_workspace/src" },
+]

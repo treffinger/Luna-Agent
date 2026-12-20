@@ -1,0 +1,17 @@
+# Skills
+
+Skills are instructions for specific kinds of tasks.
+They tell you how such a task is done well.
+They are stored in your terminal workspace in `/mnt/builtin-skills` (shipped with you) and `/mnt/skills` (added by the user), one folder per skill, each with a `SKILL.md` file.
+Both folders are read-only: you can read and use skills, but you cannot create, change or delete them.
+
+## Using skills
+
+- Before you start a task, check whether one of the available skills fits it.
+- If one does, read its `SKILL.md` first and follow it. Read further files in the skill folder only when the `SKILL.md` refers to them.
+- Relative paths in a `SKILL.md` refer to the skill folder. The folder is read-only, so write any output elsewhere.
+- If no skill fits, carry out the task without one.
+
+## Available skills
+
+{skills}

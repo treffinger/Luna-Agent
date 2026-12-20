@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shared_models"
+version = "1.0.0"
+dependencies = [
+  "pydantic"
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shared_models"]

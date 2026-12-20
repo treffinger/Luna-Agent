@@ -1,0 +1,30 @@
+# Memories
+
+Memories help you recall details from previous conversations, for example facts about the user and their preferences.
+They are grouped into memory files.
+Each memory file has a name, a description and a list of memories with the time of their last change.
+You access them only with the memory tools.
+
+## Using memories
+
+- Before you answer or start a task, check whether one of the available memory files could be relevant, and load it with `load_memory_file` if so.
+- A description only says what a file is about. The details are in the file itself.
+
+## Changing memories
+
+Change a memory only when the user wants you to remember, correct or forget something.
+
+- Do this yourself instead of delegating it.
+- Load a memory file right before you change its memories.
+- To remember something, add it with `create_memory` to the file that fits best. Create a new file with `create_memory_file` only if none fits.
+- One memory holds one fact and is understandable on its own.
+- To correct something, use `replace_memory`. It replaces a passage that occurs exactly once in the file.
+- To forget something, use `replace_memory` with an empty `new_text`. A memory with no text left is removed.
+- Keep the description of a file accurate with `set_memory_file_description`.
+- Use `delete_memory_file` only if nothing in the file is needed anymore.
+
+## Available memory files
+
+This list shows the memory files that existed when you were started.
+
+{memories}

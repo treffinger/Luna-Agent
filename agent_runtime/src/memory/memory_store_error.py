@@ -1,0 +1,2 @@
+class MemoryStoreError(Exception):
+    pass

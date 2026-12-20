@@ -1,0 +1,8 @@
+litellm[mcp]
+pydantic
+pika
+croniter
+PyYAML
+requests
+tenacity
+websockets

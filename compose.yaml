@@ -1,0 +1,151 @@
+services:
+  message-broker:
+    image: docker.io/library/rabbitmq:4.4.1
+    user: rabbitmq
+    networks:
+      - message-broker-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  terminal-workspace:
+    build:
+      context: .
+      dockerfile: terminal_workspace/Dockerfile
+    init: true
+    volumes:
+      - attachments:/mnt/attachments
+      - browser-files:/mnt/browser:ro
+      - ./skills:/mnt/builtin-skills:ro,z
+      - ${DATA_DIR:-./data}/skills:/mnt/skills:ro,z
+    networks:
+      - workspace-network
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8000"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  agent-runtime:
+    build:
+      context: .
+      dockerfile: agent_runtime/Dockerfile
+    init: true
+    volumes:
+      - ./config.yml:/app/config.yml:ro,z
+      - ./skills:/mnt/builtin-skills:ro,z
+      - ${DATA_DIR:-./data}/skills:/mnt/skills:ro,z
+      - ${DATA_DIR:-./data}/memories:/mnt/memories:z
+    networks:
+      - message-broker-network
+      - workspace-network
+      - browser-network
+      - voice-network
+    depends_on:
+      message-broker:
+        condition: service_healthy
+      terminal-workspace:
+        condition: service_healthy
+      browser:
+        condition: service_healthy
+      asterisk:
+        condition: service_healthy
+    restart: unless-stopped
+
+  asterisk:
+    build:
+      context: .
+      dockerfile: asterisk/Dockerfile
+    init: true
+    volumes:
+      - ./config.yml:/etc/voice/config.yml:ro,z
+    networks:
+      - voice-network
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8002"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  chat-app:
+    build:
+      context: .
+      dockerfile: chat_app/Dockerfile
+    init: true
+    volumes:
+      - attachments:/attachments
+      - ${DATA_DIR:-./data}/chat-history:/history:z
+      - push-data:/push
+      - ./config.yml:/app/config.yml:ro,z
+    networks:
+      - message-broker-network
+      - web-network
+    depends_on:
+      message-broker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/5000"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  reverse-proxy:
+    build: ./reverse_proxy
+    init: true
+    ports:
+      - "8443:443"
+    volumes:
+      - ${DATA_DIR:-./data}/certificates:/certs:ro,z
+    networks:
+      - web-network
+    depends_on:
+      chat-app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  browser:
+    build: ./browser
+    init: true
+    working_dir: /mnt/browser
+    volumes:
+      - browser-files:/mnt/browser
+    networks:
+      - browser-network
+    shm_size: "1gb"
+    command:
+      - --headless
+      - --browser=chromium
+      - --no-sandbox
+      - --port=8001
+      - --host=0.0.0.0
+      - --allowed-hosts=browser:8001
+      - --output-dir=/mnt/browser
+      - --isolated
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8001/mcp').then(() => process.exit(0)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+networks:
+  message-broker-network:
+    internal: true
+  workspace-network:
+    internal: true
+  browser-network:
+  voice-network:
+  web-network:
+
+volumes:
+  attachments:
+  browser-files:
+  push-data:

@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+@custom-variant roomy (@media (width >=48rem) and (height >=44rem));
+
+@theme {
+  --font-sans: "Inter",
+  ui-sans-serif,
+  system-ui,
+  sans-serif;
+  --font-display: "Space Grotesk",
+  var(--font-sans);
+
+  --color-canvas: #fff;
+  --color-panel: #fff;
+  --color-ink: #1b1a27;
+  --color-muted: #6b6a7b;
+  --color-line: #e8e7ef;
+  --color-surface: #f1f0f7;
+  --color-accent: #0b7a75;
+  --color-accent-hover: #096560;
+
+  --animate-message-in: message-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+
+  @keyframes message-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem) scale(0.9);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  #app {
+    position: fixed;
+    inset-inline: 0;
+    top: var(--app-top, 0px);
+    display: flex;
+    height: var(--app-height, 100dvh);
+    flex-direction: column;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-canvas: #080b1a;
+      --color-panel: #141830;
+      --color-ink: #e6e6f2;
+      --color-muted: #9a9cb8;
+      --color-line: #252a48;
+      --color-surface: #1c2140;
+    }
+  }
+}
+
+@layer components {
+  .composer-inset {
+    padding-bottom: max(env(safe-area-inset-bottom), 1rem);
+    transition: padding-bottom var(--keyboard-transition, 0s);
+
+    html[data-keyboard] & {
+      padding-bottom: 0.5rem;
+    }
+  }
+
+  .markdown {
+    display: contents;
+
+    & :is(p, ul, ol, pre, blockquote, table, h1, h2, h3, h4, h5, h6):not(:first-child) {
+      margin-top: 0.5rem;
+    }
+
+    &>p:last-child {
+      display: inline;
+    }
+
+    &>*+p:last-child::before {
+      content: "";
+      display: block;
+      height: 0.5rem;
+    }
+
+    & :is(ul, ol) {
+      padding-left: 1.25rem;
+    }
+
+    & ul {
+      list-style-type: disc;
+    }
+
+    & ol {
+      list-style-type: decimal;
+    }
+
+    & :is(h1, h2, h3, h4, h5, h6) {
+      font-weight: 600;
+    }
+
+    & :is(h1, h2) {
+      font-size: 1.1rem;
+    }
+
+    & a {
+      text-decoration: underline;
+    }
+
+    & blockquote {
+      border-left: 3px solid var(--color-line);
+      padding-left: 0.75rem;
+      color: var(--color-muted);
+    }
+
+    & hr {
+      margin-block: 0.5rem;
+      border-color: var(--color-line);
+    }
+
+    & :is(code, pre) {
+      background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+      font-size: 0.875em;
+    }
+
+    & code {
+      border-radius: 0.375rem;
+      padding: 0.1rem 0.3rem;
+    }
+
+    & pre {
+      overflow-x: auto;
+      border-radius: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      overflow-wrap: normal;
+    }
+
+    & pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    & table {
+      display: block;
+      overflow-x: auto;
+      border-collapse: collapse;
+      overflow-wrap: break-word;
+    }
+
+    & :is(th, td) {
+      border: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+      padding: 0.25rem 0.5rem;
+      text-align: left;
+    }
+  }
+}
+
+@utility background-full {
+  position: fixed;
+  top: var(--app-top, 0px);
+  left: 0;
+  width: 100%;
+  height: var(--app-full-height, 100dvh);
+}
+
+@utility mask-fade-edges {
+  --fade-start: 6.25rem;
+  --fade-end: 9.75rem;
+  mask-image: linear-gradient(to bottom,
+      transparent var(--fade-start),
+      black var(--fade-end),
+      black calc(100% - var(--composer-height)),
+      transparent);
+
+  @variant md {
+    --fade-start: 11.75rem;
+    --fade-end: 15.25rem;
+  }
+
+  @variant roomy {
+    --fade-start: 13.5rem;
+    --fade-end: 17rem;
+  }
+}
+
+@utility mask-behind-chat {
+  mask-image: linear-gradient(to right,
+      black calc(50% - 44rem),
+      rgb(0 0 0 / 0.3) calc(50% - 28rem),
+      rgb(0 0 0 / 0.3) calc(50% + 28rem),
+      black calc(50% + 44rem));
+}

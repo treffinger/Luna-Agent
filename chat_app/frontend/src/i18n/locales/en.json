@@ -1,0 +1,55 @@
+{
+  "login": {
+    "title": "Welcome back",
+    "subtitle": "Enter your password to open {name}.",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Your password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "submitting": "Signing in …",
+    "wrongPassword": "The password is incorrect.",
+    "failed": "Sign-in failed. Please try again.",
+    "footer": "{name} · AI assistant"
+  },
+  "chat": {
+    "inputLabel": "Message to {name}",
+    "inputPlaceholder": "Ask {name} …",
+    "attach": "Attach files",
+    "send": "Send",
+    "selectedFiles": "Selected files",
+    "removeFile": "Remove {name}",
+    "uploading": "Uploading …",
+    "tooLarge": "The files are too large together.",
+    "sendFailed": "Sending failed.",
+    "logout": "Sign out"
+  },
+  "settings": {
+    "open": "Settings",
+    "close": "Close settings",
+    "title": "Settings",
+    "notifications": {
+      "title": "Notifications",
+      "loading": "Checking …",
+      "on": "You get a notification for new messages and reactions while {name} is not open.",
+      "off": "Get notified about new messages and reactions while {name} is not open.",
+      "blocked": "Notifications are blocked. Allow them in your browser settings for this site.",
+      "needs-install": "On iPhone and iPad, add {name} to your Home Screen first, then open it from there.",
+      "unsupported": "This browser does not support notifications.",
+      "failed": "That did not work. Please try again."
+    }
+  },
+  "receipt": {
+    "delivered": "Delivered",
+    "read": "Read"
+  },
+  "status": {
+    "thinking": "Thinking",
+    "terminal": "Working in the terminal",
+    "browser": "Using the browser",
+    "working": "Working"
+  },
+  "activity": {
+    "tasks": "{count} task active | {count} tasks active"
+  }
+}

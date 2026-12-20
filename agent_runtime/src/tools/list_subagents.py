@@ -1,0 +1,34 @@
+from __future__ import annotations
+
+import json
+from typing import TYPE_CHECKING, override
+
+from pydantic import BaseModel
+
+from .tool import Tool
+
+if TYPE_CHECKING:
+    from supervisor import Supervisor
+
+
+class ListSubagentsArgs(BaseModel):
+    pass
+
+
+class ListSubagents(Tool[ListSubagentsArgs]):
+    def __init__(self, supervisor: Supervisor) -> None:
+        super().__init__(
+            "list_subagents",
+            "List all subagents. cron is set if a subagent is invoked automatically on a schedule",
+            ListSubagentsArgs,
+        )
+        self._supervisor = supervisor
+
+    @override
+    def _main(self, args: ListSubagentsArgs) -> str:
+        return json.dumps(
+            [
+                {"agent_id": subagent.agent_id, "description": subagent.description, "cron": subagent.cron}
+                for subagent in self._supervisor.list_subagents()
+            ]
+        )

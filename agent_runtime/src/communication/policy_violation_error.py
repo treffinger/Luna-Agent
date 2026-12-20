@@ -1,0 +1,2 @@
+class PolicyViolationError(Exception):
+    pass

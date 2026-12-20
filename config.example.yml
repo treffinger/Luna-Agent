@@ -1,0 +1,67 @@
+# Copy this file to config.yml and fill it in.
+# config.yml contains credentials. Secure it against unauthorized access.
+
+agent:
+  # Model in LiteLLM notation "provider/model-name". It must support reasoning and tools.
+  model: anthropic/claude-sonnet-5-5
+
+  # minimal, low, medium, high, xhigh or max
+  reasoning-effort: high
+
+  # API key of the model provider
+  llm-api-key: ""
+
+  # Optional: base URL of the API. Use it for a custom or self-hosted API, or to choose one of several endpoints of a provider, e.g. with Mistral.
+  # endpoint: https://llm.example.com/v1
+
+  # Optional: additional MCP servers (streamable HTTP) whose tools the agents can use.
+  # They must be reachable when Luna starts.
+  # mcp-servers:
+  #   - https://mcp.example.com/mcp
+
+app:
+  # Language of the web interface: de or en
+  language: en
+
+  # Hash of your password. The README describes how to create it.
+  password-hash: ""
+
+  # Optional: enables push notifications.
+  # A "mailto:" address or "https://" URL which the push services can use to contact you.
+  # push-contact: mailto:you@example.com
+
+# Optional: phone calls
+# phone:
+#   # OpenAI API key for the voice model
+#   openai-api-key: ""
+#
+#   # Internal password between the agent and the phone system. Choose any random string.
+#   ari-password: ""
+#
+#   # Calls go to the telephone network through your SIP provider.
+#   provider:
+#     # Credentials of your SIP provider, e.g. server: sip.example.com
+#     server: ""
+#     username: ""
+#     password: ""
+#
+#     # Optional: number shown to the person you call
+#     # caller-id: "+4930123456"
+#
+#     # Optional: public IP address or host name of the phone system.
+#     # Needed if audio does not arrive because of NAT.
+#     # external-address: phone.example.com
+#
+#   # Only these numbers can be called, in international format, e.g. ["+4930123456", "+4989*"].
+#   # A trailing * allows a whole range. An empty list blocks all calls.
+#   allowed-numbers: []
+#
+#   # Optional: maximum length of a call, 30 to 1800 seconds (default: 300)
+#   # max-call-seconds: 300
+#
+#   # Optional: voice of the voice model (default: juni)
+#   # voice: juni
+#
+#   # Model in LiteLLM notation which supports the voice model during a call, e.g. to press keys or to hang up. A fast model works best.
+#   delegation-model: anthropic/claude-haiku-5-5
+#   delegation-model-api-key: ""

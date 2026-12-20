@@ -1,0 +1,207 @@
+# Luna Agent
+
+Luna Agent ist ein autonomer Always-on-Agent, der für dich Aufgaben erledigt.
+Neben einem eigenen Browser und Terminal, in dem er arbeiten kann, hat er auch Zugriff auf das Telefonnetz, um Anrufe für dich zu tätigen.
+
+> [!NOTE]
+> Dieses Projekt wird von mir als Hobby betrieben und befindet sich noch in einer frühen Entwicklungsphase.
+> Es können Fehler auftreten, siehe [Bekannte Einschränkungen](#bekannte-einschränkungen).
+
+# Installation
+
+## Speicherort
+
+Skills, Erinnerungen, der Chatverlauf und die Zertifikate werden im Datenverzeichnis gespeichert.
+Standardmäßig ist das das Verzeichnis `data/` im Projekt-Ordner.
+Wenn du einen anderen Ort verwenden möchtest, setze `DATA_DIR` in der Datei `.env` (Vorlage: `.env.example`).
+Dateianhänge und die Daten für Push-Benachrichtigungen liegen dagegen in Docker-Volumes.
+
+## Docker
+
+Zum Starten benötigst du Docker oder Podman mit Compose.
+
+1. Kopiere `config.example.yml` nach `config.yml` und fülle die Datei aus.
+   In der Datei stehen bereits einige Anmerkungen und Beispiele zur Konfiguration.
+2. Lege ein TLS-Zertifikat für die Web-Oberfläche ab, siehe [Zertifikat erstellen](#zertifikat-erstellen).
+3. Setze ein Passwort für die Web-Oberfläche, siehe [Passwort setzen](#passwort-setzen).
+4. Baue und starte den Agenten:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+5. Öffne `https://localhost:8443` im Browser.
+
+Wenn du Podman verwendest, ersetze in den Befehlen `docker` durch `podman`.
+
+## Zertifikat erstellen
+
+Das TLS-Zertifikat wird nicht automatisch erzeugt.
+Lege dein Zertifikat als `tls.crt` und den zugehörigen Schlüssel als `tls.key` unter `data/certificates/` ab.
+
+Falls du kein eigenes Zertifikat hast, kannst du zum Testen ein selbstsigniertes erstellen:
+
+```bash
+mkdir -p data/certificates
+openssl req -x509 -newkey rsa:4096 -nodes -days 365 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost" -keyout data/certificates/tls.key -out data/certificates/tls.crt
+```
+
+Bei einem selbstsignierten Zertifikat zeigt der Browser eine Warnung an, und Push-Benachrichtigungen funktionieren damit nicht in allen Browsern.
+
+## Passwort setzen
+
+Die Web-Oberfläche ist durch ein Passwort geschützt.
+In der Konfigurationsdatei wird nur dessen Hash gespeichert, den du mit folgendem Befehl erzeugst:
+
+```bash
+docker compose run --rm --no-deps chat-app python src/hash_password.py
+```
+
+Trage die ausgegebene Zeile in der `config.yml` unter `app` -> `password-hash` ein.
+
+# Bekannte Einschränkungen
+
+Luna befindet sich in einer frühen Entwicklungsphase, daher können Fehler auftreten.
+Wenn Luna nicht mehr reagiert, hilft in der Regel ein Neustart:
+
+```bash
+docker compose restart agent-runtime chat-app
+```
+
+Was dabei verloren geht, steht unter [Was geht bei einem Neustart verloren?](#was-geht-bei-einem-neustart-verloren)
+
+- **Begrenzter Kontext:** Der interne Verlauf des Agenten wird aktuell nicht gekürzt.
+  Nach längerer Laufzeit kann er das Kontextfenster des Sprachmodells überschreiten, sodass Luna nicht mehr antwortet.
+  Auch dann hilft ein Neustart.
+- **Laufende API-Kosten:** Luna wird alle 15 Minuten automatisch aktiv und sendet dabei Anfragen an das Sprachmodell, auch wenn du nichts schreibst.
+  Dadurch entstehen laufend Kosten, die mit der Länge des Verlaufs steigen können.
+  Es wird empfohlen, beim Anbieter des Sprachmodells ein Ausgabenlimit zu setzen.
+
+# FAQ
+
+## Allgemeines
+
+### Was ist Luna?
+
+Luna ist ein autonomer Always-on-KI-Agent.
+Im Gegensatz zu gängigen KI-Assistenten und Chatbots kommuniziert man mit Luna über nur einen persistenten Chat.
+Luna hat neben einem eigenen Browser und einem Terminal zum Arbeiten auch Zugriff auf ein Telefon, um Anrufe zu tätigen.
+Der Agent lässt sich wie andere KI-Agenten mit Skills und mit Tools, die von MCP-Servern bereitgestellt werden, erweitern.
+
+### Können mehrere Personen Luna nutzen?
+
+Nein, eine Installation von Luna ist darauf ausgelegt, von einer Person verwendet zu werden.
+Es können jedoch mehrere Instanzen des Agenten auf einem Server betrieben werden.
+
+## Installation und Start
+
+### Was brauche ich?
+
+Du benötigst Docker oder Podman mit Compose, einen API-Key für ein Sprachmodell sowie ein TLS-Zertifikat für den Reverse-Proxy.
+Die Telefonie ist optional.
+Dafür brauchst du zusätzlich einen OpenAI-API-Key, einen API-Key für das Delegationsmodell sowie die Zugangsdaten eines SIP-Anbieters.
+
+### Wie starte ich das Projekt?
+
+Siehe Abschnitt [Installation](#installation).
+
+### Wie erstelle ich das Zertifikat?
+
+Siehe Abschnitt [Zertifikat erstellen](#zertifikat-erstellen).
+
+### Wie setze ich das Passwort?
+
+Siehe Abschnitt [Passwort setzen](#passwort-setzen).
+
+### Kann ich die Daten an einem anderen Ort speichern?
+
+Ja, siehe Abschnitt [Speicherort](#speicherort).
+
+## Konfiguration
+
+### Welche Sprachmodelle werden unterstützt?
+
+Grundsätzlich werden alle Sprachmodelle unterstützt, die LiteLLM ansprechen kann.
+Eine Anforderung ist jedoch, dass das Modell Reasoning und Tools unterstützt.
+
+### Welche Sprachen gibt es in der Web-Oberfläche?
+
+Aktuell unterstützt die Web-Oberfläche die Sprachen Deutsch und Englisch.
+
+### Kann ich eigene MCP-Server einbinden?
+
+Ja, du kannst eigene MCP-Server in der Konfigurationsdatei hinterlegen.
+
+### Was sind Skills und wie füge ich sie hinzu?
+
+Ein Skill ist eine Anleitung für bestimmte Aufgaben.
+Skills können im Datenverzeichnis unter `data/skills/<name>` hinterlegt werden.
+Die Anleitung liegt dort in der Datei `SKILL.md`, die im Frontmatter einen `name` und eine `description` enthalten muss.
+Nach dem Hinzufügen eines Skills solltest du Luna neu starten, damit der Skill erkannt wird.
+
+## Nutzung
+
+### Kann ich Dateien schicken und empfangen?
+
+Ja, im Chat können Dateien geteilt werden.
+Ebenso kann Luna auch Dateien erstellen und dir senden.
+Aktuell werden Dateien bis zu 100 MB unterstützt.
+
+### Merkt sich Luna Dinge?
+
+Ja, Luna speichert wichtige Informationen dauerhaft in einem Gedächtnis-System.
+Die Erinnerungen liegen unter `data/memories/`.
+Ebenso wird der Chatverlauf unter `data/chat-history/` gespeichert.
+
+### Was geht bei einem Neustart verloren?
+
+Aktuell gehen der Chatverlauf (nur für den Agenten), gestartete Subagenten und zeitgesteuerte Aufgaben (Cron) verloren.
+
+### Kann ich Luna auf dem Smartphone nutzen?
+
+Ja, die Web-Oberfläche kann auf dem Smartphone verwendet werden.
+Unter iOS kann diese auch zum Home-Bildschirm hinzugefügt werden.
+
+### Wie aktiviere ich Push-Benachrichtigungen?
+
+Setze in der `config.yml` unter `app` -> `push-contact` den Wert auf `mailto:<Deine E-Mail-Adresse>`.
+Schalte Push-Benachrichtigungen anschließend in der Web-Oberfläche ein.
+Damit Push-Benachrichtigungen unter iOS zugestellt werden, muss die App zum Home-Bildschirm hinzugefügt werden.
+Außerdem braucht es für Push-Benachrichtigungen ein Zertifikat, dem der Browser vertraut (selbstsignierte Zertifikate funktionieren nicht in allen Browsern).
+Benachrichtigungen werden nur zugestellt, wenn der Chat gerade nicht sichtbar ist.
+
+## Telefonie
+
+### Muss ich die Telefonie konfigurieren, wenn ich sie nicht nutze?
+
+Nein, das Telefon-Feature ist optional.
+Wenn du es nicht nutzt, lass den Abschnitt `phone` in der `config.yml` auskommentiert.
+
+### Wie telefoniert Luna ins Telefonnetz?
+
+Trage unter `phone` -> `provider` die Zugangsdaten deines SIP-Anbieters ein (`server`, `username`, `password`).
+
+### Darf Luna jede Nummer anrufen?
+
+Nein, alle Nummern, die erlaubt sein sollen, müssen in der Konfigurationsdatei unter `phone` -> `allowed-numbers` im internationalen Format (`+49...`) hinterlegt werden.
+Am Ende ist jedoch ein `*` erlaubt, um ganze Nummernbereiche freizugeben.
+
+## Sicherheit und Datenschutz
+
+### Welche Daten verlassen meinen Rechner?
+
+Nachrichten und Arbeitsinhalte gehen an den Anbieter des Sprachmodells.
+Bei Telefonaten werden die Gespräche an OpenAI übertragen, Gesprächsinhalte außerdem an den Anbieter des Delegationsmodells.
+Anrufe ins Telefonnetz laufen zusätzlich über deinen SIP-Anbieter.
+Zugriffe mit dem Browser gehen ins Internet, und Push-Benachrichtigungen laufen über die Push-Dienste der Browserhersteller.
+Wenn du eigene MCP-Server einbindest, erhalten diese die Daten der Tool-Aufrufe.
+
+### Hat das Terminal Internetzugriff?
+
+Nein, Luna hat im Terminal standardmäßig keinen Internetzugriff.
+
+### Kann ich Luna aus dem Internet erreichbar machen?
+
+Technisch ist das möglich.
+Das Projekt befindet sich allerdings noch in einer frühen Entwicklungsphase.
+Es wird empfohlen, den Agenten vorerst nur intern zu betreiben und ggf. über einen VPN-Zugang erreichbar zu machen.
