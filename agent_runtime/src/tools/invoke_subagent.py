@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, override
 
 from croniter import CroniterBadDateError, croniter
 from pydantic import BaseModel, Field
-
+from datetime import datetime
 from .tool import Tool
 
 if TYPE_CHECKING:
@@ -21,6 +21,10 @@ class InvokeSubagentArgs(BaseModel):
         default=None,
         description="Cron expression with 5 fields (minute hour day-of-month month day-of-week), e.g. '0 9 * * 1-5' for weekdays at 09:00. If set, the agent is invoked automatically on this schedule instead of immediately",
     )
+    time_hook: str | None = Field(
+        default=None,
+        description="ISO 8601 date and time. e.g. '2026-12-20T15:10+01:00'. If set, the agent will be invoked at exactly this time",
+    )
 
 
 class InvokeSubagent(Tool[InvokeSubagentArgs]):
@@ -34,7 +38,13 @@ class InvokeSubagent(Tool[InvokeSubagentArgs]):
         if cron and not self._is_valid_cron(cron):
             return json.dumps({"error": "Invalid cron expression. Use 5 fields, e.g. '0 9 * * 1-5'."})
 
-        agent_id = self._supervisor.invoke_subagent(args.prompt, args.description, cron)
+        time = args.time_hook
+        if time and not self._is_valid_time(time):
+            return json.dumps(
+                {"error": "Invalid time expression. ISO 8601 date and time. e.g. '2026-12-20T15:10+01:00'."}
+            )
+
+        agent_id = self._supervisor.invoke_subagent(args.prompt, args.description, cron, time)
         return json.dumps({"status": "The subagent has been successfully created.", "agent_id": agent_id})
 
     def _is_valid_cron(self, cron: str) -> bool:
@@ -44,5 +54,12 @@ class InvokeSubagent(Tool[InvokeSubagentArgs]):
         try:
             croniter(cron).get_next()
         except CroniterBadDateError:
+            return False
+        return True
+
+    def _is_valid_time(self, time: str) -> bool:
+        try:
+            datetime.fromisoformat(time)
+        except ValueError:
             return False
         return True
