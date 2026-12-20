@@ -1,7 +1,7 @@
 import json
 import logging
 import time
-from queue import Queue, ShutDown
+from queue import Empty, Queue, ShutDown
 from threading import Event
 from typing import Callable
 
@@ -99,9 +99,7 @@ class Agent:
     def run(self) -> None:
         while True:
             try:
-                messages = [self._inbox.get()]
-                while not self._inbox.empty():
-                    messages.append(self._inbox.get())
+                messages = [self._inbox.get(), *self._drain_inbox()]
             except ShutDown:
                 break
 
@@ -126,6 +124,14 @@ class Agent:
     def add_message_to_queue(self, message: Message) -> None:
         self._inbox.put(message)
 
+    def _drain_inbox(self) -> list[Message | TriggerEvent]:
+        messages = []
+        try:
+            while True:
+                messages.append(self._inbox.get_nowait())
+        except (Empty, ShutDown):
+            return messages
+
     def _set_busy(self, is_busy: bool) -> None:
         if not is_busy:
             self._idle_since = time.monotonic()
@@ -144,13 +150,11 @@ class Agent:
 
     def _run_turn(self, messages: list[Message | TriggerEvent]) -> None:
         self._turn_start = len(self._history)
-        for message in messages:
-            self._add_to_context(message)
-
-        self._reports_action = any(isinstance(message, Message) for message in messages)
-        self._set_current_action("thinking")
+        self._reports_action = False
+        self._add_new_messages(messages)
 
         while not self._stopped.is_set():
+            self._set_current_action("thinking")
             try:
                 response = self._invoke()
             except Exception as e:
@@ -167,6 +171,13 @@ class Agent:
                 break
 
             self._handle_tool_calls(response.tool_calls)
+            self._add_new_messages(self._drain_inbox())
+
+    def _add_new_messages(self, messages: list[Message | TriggerEvent]) -> None:
+        for message in messages:
+            if isinstance(message, Message):
+                self._reports_action = True
+            self._add_to_context(message)
 
     def _add_to_context(self, message: Message | TriggerEvent) -> None:
         self._history.append(UserMessage(content=ContextRenderer.render_user_message(message)))
