@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
 
+from models import ContentPart
+
 
 class BaseTool(ABC):
     name: str
@@ -9,7 +11,7 @@ class BaseTool(ABC):
     def schema(self) -> dict: ...
 
     @abstractmethod
-    def run(self, raw_args: str) -> str | list[dict]: ...
+    def run(self, raw_args: str) -> str | list[ContentPart]: ...
 
     def close(self) -> None:
         """Releases what the tool holds for its agent."""

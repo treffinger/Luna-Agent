@@ -17,3 +17,4 @@ from .send_file import SendFile
 from .send_message import SendMessage
 from .start_call import StartCall
 from .tool import Tool
+from .view_image import ViewImage

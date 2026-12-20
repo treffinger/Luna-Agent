@@ -13,7 +13,7 @@ Call `browser_take_screenshot` **without** `filename`. Only then does the result
 
 With a `filename` you get only the path, not the image. Never describe a screenshot you have not seen.
 
-Only your most recent images stay visible, so take a new screenshot if you need an older one again.
+Only your most recent images stay visible. To see an older screenshot again, pass its path in `/mnt/browser` to `view_image`.
 
 ## Saving other files
 

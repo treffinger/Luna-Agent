@@ -5,6 +5,8 @@ from litellm import mcp_client
 from mcp import Client
 from mcp.types import CallToolResult
 
+from models import ContentPart, ImageContent, TextContent
+
 from .base_tool import BaseTool
 from .mcp_session import McpSession
 
@@ -37,7 +39,7 @@ class McpTool(BaseTool):
         self._session.close()
 
     @override
-    def run(self, raw_args: str) -> str | list[dict]:
+    def run(self, raw_args: str) -> str | list[ContentPart]:
         try:
             args = json.loads(raw_args)
             result = self._session.run(lambda client: client.call_tool(self.name, args))
@@ -45,8 +47,7 @@ class McpTool(BaseTool):
         except Exception as e:
             return json.dumps({"error": f"Tool call failed: {e}"})
 
-    def _render(self, result: CallToolResult) -> str | list[dict]:
-
+    def _render(self, result: CallToolResult) -> str | list[ContentPart]:
         texts = []
         images = []
         for block in result.content:
@@ -54,15 +55,14 @@ class McpTool(BaseTool):
                 texts.append(block.text)
             elif block.type == "image":
                 if block.mime_type in IMAGE_MIME_TYPES and len(block.data) <= MAX_IMAGE_CHARS:
-                    url = f"data:{block.mime_type};base64,{block.data}"
-                    images.append({"type": "image_url", "image_url": {"url": url}})
+                    images.append(ImageContent.from_base64(block.mime_type, block.data))
                 else:
                     texts.append("[Image omitted: unsupported format or larger than 10 MB]")
 
         text = self._truncate("\n".join(texts))
         if not images:
             return text
-        return [{"type": "text", "text": text}, *images]
+        return [TextContent(text=text), *images]
 
     def _truncate(self, text: str) -> str:
         if len(text) <= MAX_OUTPUT_CHARS:

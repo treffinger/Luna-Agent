@@ -23,7 +23,16 @@ from context_renderer import ContextRenderer
 from loaders import ConfigLoader
 from logger import logger
 from message_broker import MessageBroker
-from models import AgentMessage, SystemMessage, ToolResult, TriggerEvent, UserMessage
+from models import (
+    AgentMessage,
+    ContentPart,
+    ImageContent,
+    SystemMessage,
+    TextContent,
+    ToolResult,
+    TriggerEvent,
+    UserMessage,
+)
 from shared_models.agent_activity import Action
 from shared_models.chat_elements import Message, ReadReceipt
 from tool_action_mapper import ToolActionMapper
@@ -246,7 +255,7 @@ class Agent:
             self._history.append(ToolResult(content=content, tool_call_id=call.id))
             self._prune_images()
 
-    def _run_tool(self, tool: BaseTool, arguments: str) -> str | list[dict]:
+    def _run_tool(self, tool: BaseTool, arguments: str) -> str | list[ContentPart]:
         try:
             return tool.run(arguments)
         except Exception as e:
@@ -260,10 +269,10 @@ class Agent:
                 continue
 
             for i in reversed(range(len(message.content))):
-                if message.content[i]["type"] != "image_url":
+                if not isinstance(message.content[i], ImageContent):
                     continue
 
                 if remaining:
                     remaining -= 1
                 else:
-                    message.content[i] = {"type": "text", "text": "[Older image removed from context]"}
+                    message.content[i] = TextContent(text="[Older image removed from context]")

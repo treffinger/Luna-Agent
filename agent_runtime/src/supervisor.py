@@ -33,6 +33,7 @@ from tools import (
     SendMessage,
     SetMemoryFileDescription,
     StartCall,
+    ViewImage,
 )
 from voice.ari_client import AriClient
 from voice.call_manager import CallManager
@@ -56,6 +57,7 @@ class Supervisor:
         self._message_broker = MessageBroker(CommunicationPolicy(ORCHESTRATOR_AGENT_ID, {USER_ID, ACTIVITY_QUEUE}))
         self._skill_loader = SkillLoader()
         self._memory_store = MemoryStore()
+        self._workspace_client = WorkspaceClient(TERMINAL_WORKSPACE_API_URL)
         self._subagents: dict[str, Subagent] = {}
         self._orchestrator: Agent | None = None
         self._activity_publisher = ActivityPublisher(
@@ -110,9 +112,8 @@ class Supervisor:
             tools=[
                 SendMessage(self._message_broker, ORCHESTRATOR_AGENT_ID),
                 ReactToMessage(self._message_broker, ORCHESTRATOR_AGENT_ID, USER_ID),
-                SendFile(
-                    self._message_broker, ORCHESTRATOR_AGENT_ID, USER_ID, WorkspaceClient(TERMINAL_WORKSPACE_API_URL)
-                ),
+                SendFile(self._message_broker, ORCHESTRATOR_AGENT_ID, USER_ID, self._workspace_client),
+                ViewImage(self._workspace_client),
                 InvokeSubagent(self),
                 ListSubagents(self),
                 DeleteHook(self),
@@ -149,6 +150,7 @@ class Supervisor:
             tools=[
                 SendMessage(self._message_broker, agent_id),
                 StartCall(self._call_manager, agent_id),
+                ViewImage(self._workspace_client),
                 *self._get_memory_tools(),
                 *McpTool.load(TERMINAL_WORKSPACE_MCP_URL),
                 *McpTool.load(BROWSER_MCP_URL),

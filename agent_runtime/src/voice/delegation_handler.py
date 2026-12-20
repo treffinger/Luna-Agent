@@ -70,6 +70,8 @@ class DelegationHandler:
                 else json.dumps({"error": f"Unknown tool: {call.function.name}"})
             )
             logger.info(f'Voice agent has triggered "{call.function.name}" with: {call.function.arguments}')
+            if not isinstance(result, str):
+                raise ValueError("Tools of the voice agent must return text.")
             is_hanging_up = isinstance(tool, EndCall) and "error" not in json.loads(result)
             if not is_hanging_up:
                 self._live_session.append_thinking(result, delegation_id)

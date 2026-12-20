@@ -4,6 +4,8 @@ from typing import override
 
 from pydantic import BaseModel, ValidationError
 
+from models import ContentPart
+
 from .base_tool import BaseTool
 
 
@@ -26,7 +28,7 @@ class Tool[ArgsT: BaseModel](BaseTool):
         }
 
     @override
-    def run(self, raw_args: str) -> str:
+    def run(self, raw_args: str) -> str | list[ContentPart]:
         try:
             args = self._args_model.model_validate_json(raw_args)
         except ValidationError as e:
@@ -34,4 +36,4 @@ class Tool[ArgsT: BaseModel](BaseTool):
         return self._main(args)
 
     @abstractmethod
-    def _main(self, args: ArgsT) -> str: ...
+    def _main(self, args: ArgsT) -> str | list[ContentPart]: ...
