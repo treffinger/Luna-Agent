@@ -1,11 +1,12 @@
 from mcp.server.mcpserver import MCPServer
 
-from api import share_file
+from api import read_image, share_file
 from tools import run_command
 
 mcp = MCPServer("terminal-workspace")
 run_command.register(mcp)
 share_file.register(mcp)
+read_image.register(mcp)
 
 
 if __name__ == "__main__":
