@@ -22,6 +22,7 @@ from tools import (
     CreateMemoryFile,
     DeleteHook,
     DeleteMemoryFile,
+    DeleteSubagent,
     InvokeSubagent,
     ListSubagents,
     LoadMemoryFile,
@@ -115,6 +116,7 @@ class Supervisor:
                 InvokeSubagent(self),
                 ListSubagents(self),
                 DeleteHook(self),
+                DeleteSubagent(self),
                 *self._get_memory_tools(),
                 *McpTool.load(TERMINAL_WORKSPACE_MCP_URL),
                 *McpTool.load(BROWSER_MCP_URL),
@@ -200,6 +202,17 @@ class Supervisor:
         subagent.hook = None
         subagent.cron = None
         subagent.time = None
+        return True
+
+    def delete_subagent(self, agent_id: str) -> bool:
+        subagent = self._subagents.pop(agent_id, None)
+        if subagent is None:
+            return False
+
+        if subagent.hook:
+            subagent.hook.stop()
+        subagent.agent.stop()
+        self._activity_publisher.notify()
         return True
 
     def _load_prompt(self, prompt_parts: list[str]) -> str:

@@ -1,5 +1,6 @@
 from .base_tool import BaseTool
 from .delete_hook import DeleteHook
+from .delete_subagent import DeleteSubagent
 from .invoke_subagent import InvokeSubagent
 from .list_subagents import ListSubagents
 from .mcp_tool import McpTool

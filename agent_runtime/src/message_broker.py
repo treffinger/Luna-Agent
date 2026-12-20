@@ -1,6 +1,5 @@
 import logging
-import time
-from threading import Thread
+from threading import Event, Thread
 from typing import Callable
 
 from pika.adapters.blocking_connection import BlockingConnection
@@ -25,6 +24,7 @@ PUBLISH_ATTEMPTS = 10
 class MessageBroker:
     def __init__(self, policy: CommunicationPolicy) -> None:
         self._policy = policy
+        self._subscriptions: dict[str, Event] = {}
 
     @retry(
         retry=retry_if_exception_type(CONNECTION_ERRORS),
@@ -57,17 +57,26 @@ class MessageBroker:
             )
 
     def subscribe(self, channel_id: str, callback: Callable[[Message], None]) -> None:
-        Thread(target=self._consume, args=(channel_id, callback), daemon=True).start()
+        unsubscribed = Event()
+        self._subscriptions[channel_id] = unsubscribed
+        Thread(target=self._consume, args=(channel_id, callback, unsubscribed), daemon=True).start()
 
-    def _consume(self, channel_id: str, callback: Callable[[Message], None]) -> None:
-        while True:
+    def unsubscribe(self, channel_id: str) -> None:
+        unsubscribed = self._subscriptions.pop(channel_id, None)
+        if unsubscribed:
+            unsubscribed.set()
+
+    def _consume(self, channel_id: str, callback: Callable[[Message], None], unsubscribed: Event) -> None:
+        while not unsubscribed.is_set():
             try:
-                self._consume_until_disconnected(channel_id, callback)
+                self._consume_until_disconnected(channel_id, callback, unsubscribed)
             except CONNECTION_ERRORS as e:
                 logger.warning(f'Lost the connection to the message broker for queue "{channel_id}": {e!r}')
-            time.sleep(RECONNECT_SECONDS)
+            unsubscribed.wait(RECONNECT_SECONDS)
 
-    def _consume_until_disconnected(self, channel_id: str, callback: Callable[[Message], None]) -> None:
+    def _consume_until_disconnected(
+        self, channel_id: str, callback: Callable[[Message], None], unsubscribed: Event
+    ) -> None:
         def on_message(ch, method, props, body):
             try:
                 callback(Message.model_validate_json(body))
@@ -81,4 +90,14 @@ class MessageBroker:
             ch = conn.channel()
             ch.queue_declare(channel_id, durable=True)
             ch.basic_consume(queue=channel_id, on_message_callback=on_message)
+
+            def stop_if_unsubscribed():
+                if unsubscribed.is_set():
+                    ch.stop_consuming()
+                else:
+                    conn.call_later(1, stop_if_unsubscribed)
+
+            stop_if_unsubscribed()
             ch.start_consuming()
+            if unsubscribed.is_set():
+                ch.queue_delete(channel_id)

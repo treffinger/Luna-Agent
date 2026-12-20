@@ -29,6 +29,7 @@ A subagent that was started for a topic stays available for that topic.
 When a new request, a follow-up or a correction belongs to the same topic, send it to the existing subagent with `send_message` (using its agent ID) instead of starting a new one.
 The subagent already has the context of its earlier work, so the message only needs to contain what is new.
 Start a new subagent only when the topic is genuinely different or no suitable subagent exists.
+Delete a subagent with `delete_subagent` only when its topic is settled for good or the user wants its work stopped: its context is lost with it.
 
 Use the cron option of `invoke_subagent` for recurring work (reminders, regular checks) instead of doing it yourself on every heartbeat.
 Use the time option for work that is due once at a certain time (for example a single reminder).

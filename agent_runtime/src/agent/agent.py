@@ -1,7 +1,8 @@
 import json
 import logging
 import time
-from queue import Queue
+from queue import Queue, ShutDown
+from threading import Event
 from typing import Callable
 
 import litellm
@@ -60,6 +61,7 @@ class Agent:
         self._current_action: Action | None = None
         self._reports_action = False
         self._inbox: Queue[Message | TriggerEvent] = Queue()
+        self._stopped = Event()
         self._message_broker = message_broker
         self._history: list[BaseModel] = [SystemMessage(content=prompt)]
         self._tools = tools
@@ -87,9 +89,12 @@ class Agent:
 
     def run(self) -> None:
         while True:
-            messages = [self._inbox.get()]
-            while not self._inbox.empty():
-                messages.append(self._inbox.get())
+            try:
+                messages = [self._inbox.get()]
+                while not self._inbox.empty():
+                    messages.append(self._inbox.get())
+            except ShutDown:
+                break
 
             self._set_busy(True)
             try:
@@ -97,6 +102,14 @@ class Agent:
             except Exception as e:
                 logger.error(f'A turn of agent "{self.id}" failed.', exc_info=e)
             self._set_busy(False)
+
+        for tool in self._tools:
+            tool.close()
+
+    def stop(self) -> None:
+        self._stopped.set()
+        self._message_broker.unsubscribe(self.id)
+        self._inbox.shutdown(immediate=True)
 
     def add_event_to_queue(self, event: TriggerEvent) -> None:
         self._inbox.put(event)
@@ -128,11 +141,14 @@ class Agent:
         self._reports_action = any(isinstance(message, Message) for message in messages)
         self._set_current_action("thinking")
 
-        while True:
+        while not self._stopped.is_set():
             try:
                 response = self._invoke()
             except Exception as e:
                 logger.error(f'Agent "{self.id}" could not get a response from the language model.', exc_info=e)
+                break
+
+            if self._stopped.is_set():
                 break
 
             self._history.append(response)
@@ -211,6 +227,9 @@ class Agent:
         self, tool_calls: list[ChatCompletionMessageToolCall | ChatCompletionMessageCustomToolCall]
     ) -> None:
         for call in tool_calls:
+            if self._stopped.is_set():
+                return
+
             if not isinstance(call, ChatCompletionMessageToolCall):
                 continue
 

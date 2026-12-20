@@ -33,6 +33,10 @@ class McpTool(BaseTool):
         return self._schema
 
     @override
+    def close(self) -> None:
+        self._session.close()
+
+    @override
     def run(self, raw_args: str) -> str | list[dict]:
         try:
             args = json.loads(raw_args)

@@ -10,3 +10,6 @@ class BaseTool(ABC):
 
     @abstractmethod
     def run(self, raw_args: str) -> str | list[dict]: ...
+
+    def close(self) -> None:
+        """Releases what the tool holds for its agent."""

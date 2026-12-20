@@ -13,7 +13,8 @@ type Action = Callable[[Client], Awaitable[Any]]
 class McpSession:
     def __init__(self, url: str) -> None:
         self._url = url
-        self._requests: asyncio.Queue[tuple[Action, Future]] = asyncio.Queue()
+        self._requests: asyncio.Queue[tuple[Action, Future] | None] = asyncio.Queue()
+        self._closed = False
         self._loop = asyncio.new_event_loop()
         Thread(target=self._loop.run_forever, daemon=True).start()
         asyncio.run_coroutine_threadsafe(self._serve(), self._loop)
@@ -23,9 +24,18 @@ class McpSession:
         self._loop.call_soon_threadsafe(self._requests.put_nowait, (action, future))
         return future.result()
 
+    def close(self) -> None:
+        self._loop.call_soon_threadsafe(self._request_close)
+
+    def _request_close(self) -> None:
+        self._closed = True
+        self._requests.put_nowait(None)
+
     async def _serve(self) -> None:
-        while True:
+        while not self._closed:
             request = await self._requests.get()
+            if request is None:
+                break
             try:
                 async with Client(self._url, mode="legacy") as client:
                     while request:
@@ -34,6 +44,7 @@ class McpSession:
             except Exception as e:
                 if request and not request[1].done():
                     request[1].set_exception(e)
+        self._loop.stop()
 
     async def _execute(self, client: Client, action: Action, future: Future) -> bool:
         try:
