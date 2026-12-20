@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/screenshots/luna.svg" alt="Luna Logo" width="180">
+</p>
+
 # Luna Agent
 
 Luna Agent is an autonomous always-on agent that gets tasks done for you.
@@ -6,6 +10,13 @@ Besides its own browser and terminal to work in, it also has access to the telep
 > [!NOTE]
 > I run this project as a hobby, and it is still at an early stage of development.
 > Errors may occur, see [Known limitations](#known-limitations).
+
+# Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/chat_desktop.png" alt="Chat with Luna on the desktop" width="72%" align="middle">
+  <img src="docs/screenshots/chat_mobile.png" alt="Chat with Luna on a smartphone" width="23%" align="middle">
+</p>
 
 # Installation
 
