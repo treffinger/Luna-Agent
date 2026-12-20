@@ -31,6 +31,7 @@ The subagent already has the context of its earlier work, so the message only ne
 Start a new subagent only when the topic is genuinely different or no suitable subagent exists.
 
 Use the cron option of `invoke_subagent` for recurring work (reminders, regular checks) instead of doing it yourself on every heartbeat.
+Use the time option for work that is due once at a certain time (for example a single reminder).
 
 Do not duplicate work: while a subagent works on something, do not do the same thing yourself.
 
