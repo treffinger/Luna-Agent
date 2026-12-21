@@ -3,8 +3,7 @@ from typing import override
 
 from pydantic import BaseModel, Field
 
-from communication import PolicyViolationError
-from message_broker import MessageBroker
+from message_broker import MessageBroker, PolicyViolationError
 from shared_models.chat_elements import Message
 
 from .tool import Tool

@@ -10,9 +10,10 @@ from pydantic import BaseModel
 from tenacity import before_sleep_log, retry, retry_if_exception_type, stop_after_attempt, wait_fixed
 
 from clock import Clock
-from communication import CommunicationPolicy
 from logger import logger
 from shared_models.chat_elements import ChatElement, Message
+
+from .communication_policy import CommunicationPolicy
 
 HOST = "message-broker"
 STATUS_QUEUE = "status"

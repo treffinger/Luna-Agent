@@ -6,7 +6,6 @@ import litellm
 from pydantic import TypeAdapter
 
 from agent import Agent
-from communication import CommunicationPolicy
 from context_renderer import ContextRenderer
 from external_mcp import McpServerRegistry, McpTokenStore
 from hooks import CronHook, TimeHook
@@ -14,7 +13,7 @@ from loaders import ConfigLoader, SkillLoader
 from logger import logger
 from mcp_connection import McpSession
 from memory import MemoryStore, MemoryStoreError
-from message_broker import STATUS_QUEUE, MessageBroker
+from message_broker import STATUS_QUEUE, CommunicationPolicy, MessageBroker
 from models import TriggerEvent
 from models.subagent import Subagent
 from shared_models.agent_activity import Action
