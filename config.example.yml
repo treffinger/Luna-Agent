@@ -49,6 +49,9 @@ app:
   # Hash of your password. The README describes how to create it.
   password-hash: ""
 
+  # Internal token between the web interface and the agent runtime. Choose a long random string (at least 32 characters), e.g. with "openssl rand -hex 32".
+  runtime-api-token: ""
+
   # Optional: enables push notifications.
   # A "mailto:" address or "https://" URL which the push services can use to contact you.
   # push-contact: mailto:you@example.com

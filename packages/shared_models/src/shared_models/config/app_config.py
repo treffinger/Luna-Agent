@@ -15,6 +15,7 @@ class AppConfig(BaseModel):
     language: Language
     password_hash: SecretStr = Field(alias="password-hash")
     push_contact: str = Field(default="", pattern=r"^((mailto:|https://)\S+)?$", alias="push-contact")
+    runtime_api_token: SecretStr = Field(min_length=32, alias="runtime-api-token")
 
     @field_validator("password_hash")
     @classmethod
