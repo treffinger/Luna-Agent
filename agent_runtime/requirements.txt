@@ -9,3 +9,5 @@ PyYAML
 requests
 tenacity
 websockets
+Flask
+waitress

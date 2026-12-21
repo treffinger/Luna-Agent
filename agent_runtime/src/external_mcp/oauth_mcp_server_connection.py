@@ -7,7 +7,7 @@ import httpx2
 
 from models.external_mcp import McpCredentials
 from shared_models.config import OAuthMcpServerConfig
-from shared_models.mcp_auth import McpLoginCallback, McpServerState, McpStatus
+from shared_models.mcp import McpLoginCallback, McpServerState, McpStatus
 
 from .access_token_auth import AccessTokenAuth, AccessTokenSource
 from .login_flow import LoginFlow

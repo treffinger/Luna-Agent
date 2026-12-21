@@ -6,7 +6,7 @@ import httpx2
 from logger import logger
 from mcp_connection import McpSession
 from shared_models.config import AnyMcpServerConfig
-from shared_models.mcp_auth import McpServerState, McpStatus
+from shared_models.mcp import McpServerState, McpStatus
 from tools.mcp_tool import McpTool
 
 from .error_description import describe_error

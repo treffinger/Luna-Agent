@@ -57,34 +57,30 @@ class MessageBroker:
                 properties=BasicProperties(expiration=expiration),
             )
 
-    def subscribe[T](
-        self, channel_id: str, callback: Callable[[T], None], parse: Callable[[bytes], T] = Message.model_validate_json
-    ) -> None:
+    def subscribe(self, channel_id: str, callback: Callable[[Message], None]) -> None:
         unsubscribed = Event()
         self._subscriptions[channel_id] = unsubscribed
-        Thread(target=self._consume, args=(channel_id, callback, parse, unsubscribed), daemon=True).start()
+        Thread(target=self._consume, args=(channel_id, callback, unsubscribed), daemon=True).start()
 
     def unsubscribe(self, channel_id: str) -> None:
         unsubscribed = self._subscriptions.pop(channel_id, None)
         if unsubscribed:
             unsubscribed.set()
 
-    def _consume[T](
-        self, channel_id: str, callback: Callable[[T], None], parse: Callable[[bytes], T], unsubscribed: Event
-    ) -> None:
+    def _consume(self, channel_id: str, callback: Callable[[Message], None], unsubscribed: Event) -> None:
         while not unsubscribed.is_set():
             try:
-                self._consume_until_disconnected(channel_id, callback, parse, unsubscribed)
+                self._consume_until_disconnected(channel_id, callback, unsubscribed)
             except CONNECTION_ERRORS as e:
                 logger.warning(f'Lost the connection to the message broker for queue "{channel_id}": {e!r}')
             unsubscribed.wait(RECONNECT_SECONDS)
 
-    def _consume_until_disconnected[T](
-        self, channel_id: str, callback: Callable[[T], None], parse: Callable[[bytes], T], unsubscribed: Event
+    def _consume_until_disconnected(
+        self, channel_id: str, callback: Callable[[Message], None], unsubscribed: Event
     ) -> None:
         def on_message(ch, method, props, body):
             try:
-                callback(parse(body))
+                callback(Message.model_validate_json(body))
             except Exception as e:
                 logger.error(f'Discarding a message from queue "{channel_id}".', exc_info=e)
                 ch.basic_nack(method.delivery_tag, requeue=False)

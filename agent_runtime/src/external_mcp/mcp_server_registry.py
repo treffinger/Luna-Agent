@@ -1,9 +1,8 @@
 from collections.abc import Callable
 from threading import Thread
 
-from logger import logger
 from shared_models.config import AnyMcpServerConfig, BearerMcpServerConfig, OAuthMcpServerConfig
-from shared_models.mcp_auth import McpAuthRequest, McpLoginCallback, McpLoginRequest, McpLogoutRequest, McpServerState
+from shared_models.mcp import McpLoginCallback, McpServerState
 
 from .agent_mcp_tools import AgentMcpTools
 from .bearer_mcp_server_connection import BearerMcpServerConnection
@@ -28,24 +27,29 @@ class McpServerRegistry:
     def states(self) -> list[McpServerState]:
         return [connection.state() for connection in self._connections.values()]
 
-    def handle(self, request: McpAuthRequest) -> None:
-        if isinstance(request, McpLoginCallback):
-            self._complete_login(request)
-            return
+    def start_login(self, name: str, redirect_uri: str) -> bool:
+        connection = self._oauth_connection(name)
+        if connection is None:
+            return False
+        connection.start_login(redirect_uri)
+        return True
 
-        connection = self._connections.get(request.server)
-        if not isinstance(connection, OAuthMcpServerConnection):
-            logger.warning(f'There is no MCP server with OAuth login called "{request.server}".')
-        elif isinstance(request, McpLoginRequest):
-            connection.start_login(request.redirect_uri)
-        elif isinstance(request, McpLogoutRequest):
-            connection.logout()
+    def logout(self, name: str) -> bool:
+        connection = self._oauth_connection(name)
+        if connection is None:
+            return False
+        connection.logout()
+        return True
 
-    def _complete_login(self, callback: McpLoginCallback) -> None:
-        for connection in self._connections.values():
-            if isinstance(connection, OAuthMcpServerConnection) and connection.complete_login(callback):
-                return
-        logger.warning("Ignoring a login callback which belongs to no running login.")
+    def complete_login(self, callback: McpLoginCallback) -> bool:
+        return any(
+            isinstance(connection, OAuthMcpServerConnection) and connection.complete_login(callback)
+            for connection in self._connections.values()
+        )
+
+    def _oauth_connection(self, name: str) -> OAuthMcpServerConnection | None:
+        connection = self._connections.get(name)
+        return connection if isinstance(connection, OAuthMcpServerConnection) else None
 
     def _check(self, connection: McpServerConnection) -> None:
         loaded = connection.load_tools()

@@ -3,9 +3,9 @@ from threading import Thread
 from uuid import uuid4
 
 import litellm
-from pydantic import TypeAdapter
 
 from agent import Agent, ContextCompressor, LanguageModel
+from api import RuntimeApi
 from clock import Clock
 from context_renderer import ContextRenderer
 from external_mcp import McpServerRegistry, McpTokenStore
@@ -18,7 +18,6 @@ from message_broker import STATUS_QUEUE, CommunicationPolicy, MessageBroker
 from models import TriggerEvent
 from models.subagent import Subagent
 from shared_models.agent_activity import Action
-from shared_models.mcp_auth import McpAuthRequest
 from status_publisher import StatusPublisher
 from tools import (
     BaseTool,
@@ -51,7 +50,6 @@ ASTERISK_HOST = "asterisk:8002"
 ARI_USER = "voice"
 ORCHESTRATOR_AGENT_ID = "00000000-0000-0000-0000-000000000000"
 USER_ID = "11111111-1111-1111-1111-111111111111"
-MCP_AUTH_QUEUE = "mcp-auth"
 ACTIVE_WINDOW_SECONDS = 120
 
 
@@ -87,9 +85,7 @@ class Supervisor:
         if self._call_manager:
             self._call_manager.start()
         self._mcp_servers.start()
-        self._message_broker.subscribe(
-            MCP_AUTH_QUEUE, self._mcp_servers.handle, TypeAdapter(McpAuthRequest).validate_json
-        )
+        RuntimeApi(self._mcp_servers, self._config.app.runtime_api_token.get_secret_value()).start()
         self._start_orchestrator_agent()
         self._status_publisher.start()
 

@@ -5,7 +5,7 @@ from logger import logger
 from message_broker import MessageBroker
 from models.subagent import Subagent
 from shared_models.agent_activity import Action, ActiveSubagent, CallActivity, OrchestratorStatus, SubagentActivity
-from shared_models.mcp_auth import McpServerState, McpServerStates
+from shared_models.mcp import McpServerState, McpServerStates
 
 INTERVAL_SECONDS = 10
 TTL_SECONDS = 30

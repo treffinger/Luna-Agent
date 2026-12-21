@@ -17,7 +17,7 @@ from logger import logger
 from mcp_connection import create_http_client
 from models.external_mcp import McpCredentials
 from shared_models.config import OAuthMcpServerConfig
-from shared_models.mcp_auth import McpLoginCallback
+from shared_models.mcp import McpLoginCallback
 
 from .error_description import describe_error
 from .login_adjustments import apply_client_authentication, apply_configured_scopes
