@@ -14,9 +14,9 @@ agent:
   # Optional: base URL of the API. Use it for a custom or self-hosted API, or to choose one of several endpoints of a provider, e.g. with Mistral.
   # endpoint: https://llm.example.com/v1
 
-  # Optional: context size in tokens at which an agent's history is summarized, at least 50000 (default: 100000).
-  # Keep it well below the model's context window.
-  # compression-threshold: 100000
+  # Optional: context size in tokens at which an agent's history is summarized, at least 50000 (default: 150000).
+  # Keep it well below the model's context window. The default suits models with a context window of 200000 tokens or more.
+  # compression-threshold: 150000
 
   # Optional: additional MCP servers (streamable HTTP) whose tools the agents can use.
   # Every server needs a unique name (letters, digits, "-" and "_"), its URL and "auth": none, bearer or oauth.
