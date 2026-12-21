@@ -5,7 +5,7 @@ from uuid import uuid4
 import litellm
 from pydantic import TypeAdapter
 
-from agent import Agent
+from agent import Agent, ContextCompressor, LanguageModel
 from clock import Clock
 from context_renderer import ContextRenderer
 from external_mcp import McpServerRegistry, McpTokenStore
@@ -64,6 +64,10 @@ class Supervisor:
         self._skill_loader = SkillLoader()
         self._memory_store = MemoryStore()
         self._workspace_client = WorkspaceClient(TERMINAL_WORKSPACE_API_URL)
+        self._language_model = LanguageModel(self._config.agent)
+        self._compressor = ContextCompressor(
+            self._language_model, self._load_prompt(["compression"]), self._config.agent.compression_threshold
+        )
         self._subagents: dict[str, Subagent] = {}
         self._orchestrator: Agent | None = None
         self._status_publisher = StatusPublisher(
@@ -138,6 +142,8 @@ class Supervisor:
             ],
             default_recipient=USER_ID,
             message_broker=self._message_broker,
+            language_model=self._language_model,
+            compressor=self._compressor,
             user_id=USER_ID,
             on_activity_change=self._status_publisher.notify,
             external_tools=self._mcp_servers.create_agent_tools(),
@@ -171,6 +177,8 @@ class Supervisor:
             ],
             default_recipient=ORCHESTRATOR_AGENT_ID,
             message_broker=self._message_broker,
+            language_model=self._language_model,
+            compressor=self._compressor,
             on_activity_change=self._status_publisher.notify,
             external_tools=self._mcp_servers.create_agent_tools(),
         )

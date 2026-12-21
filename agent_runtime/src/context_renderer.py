@@ -1,11 +1,15 @@
 from xml.sax.saxutils import escape
 
+from litellm.types.utils import ChatCompletionMessageToolCall
+from pydantic import BaseModel
+
 from clock import Clock
-from models import Skill, TriggerEvent
+from models import AgentMessage, Skill, TextContent, ToolResult, TriggerEvent, UserMessage
 from models.memory import MemoryFile
 from shared_models.chat_elements import Message
 
 ATTACHMENT_DIR = "/mnt/attachments"
+MAX_TOOL_RESULT_CHARS = 20_000
 
 
 class ContextRenderer:
@@ -19,7 +23,61 @@ class ContextRenderer:
                 f"<attachment>{ATTACHMENT_DIR}/{file.id}/{file.name}</attachment>\n" for file in message.attachments
             )
             attachments = f"<attachments>\n{files}</attachments>\n" if files else ""
-            return f"<message-info>\n<sender-id>{message.sender_id}</sender-id>\n<message-id>{message.id}</message-id>\n<sent-at>{message.timestamp}</sent-at>\n<read-at>{Clock.now()}</read-at>\n{attachments}</message-info>\n{message.content}"
+            return (
+                "<message-info>\n"
+                f"<sender-id>{message.sender_id}</sender-id>\n"
+                f"<message-id>{message.id}</message-id>\n"
+                f"<sent-at>{message.timestamp}</sent-at>\n"
+                f"<read-at>{Clock.now()}</read-at>\n"
+                f"{attachments}</message-info>\n"
+                f"{message.content}"
+            )
+
+    @staticmethod
+    def render_compression_summary(summary: str) -> str:
+        return (
+            "<context-compressed>\n"
+            "<notice>Your history became too long and was replaced by the summary below. If you need an exact detail, look it up again, e.g. in the workspace or by asking the subagent involved.</notice>\n"
+            f"<summary>\n{summary}\n</summary>\n"
+            "</context-compressed>"
+        )
+
+    @staticmethod
+    def render_transcript(messages: list[BaseModel]) -> str:
+        entries = "".join(ContextRenderer._render_transcript_entry(message) for message in messages)
+        return f"<transcript>\n{entries}</transcript>"
+
+    @staticmethod
+    def _render_transcript_entry(message: BaseModel) -> str:
+        if isinstance(message, UserMessage):
+            return f"<user>\n{message.content}\n</user>\n"
+
+        if isinstance(message, AgentMessage):
+            calls = "".join(
+                f'<tool-call name="{call.function.name}" id="{call.id}">\n{call.function.arguments}\n</tool-call>\n'
+                for call in message.tool_calls
+                if isinstance(call, ChatCompletionMessageToolCall)
+            )
+            content = f"{message.content}\n" if message.content else ""
+            return f"<assistant>\n{content}{calls}</assistant>\n"
+
+        if isinstance(message, ToolResult):
+            if isinstance(message.content, str):
+                content = ContextRenderer._truncate(message.content)
+            else:
+                content = "\n".join(
+                    ContextRenderer._truncate(part.text) if isinstance(part, TextContent) else "[image]"
+                    for part in message.content
+                )
+            return f'<tool-result tool-call-id="{message.tool_call_id}">\n{content}\n</tool-result>\n'
+
+        return ""
+
+    @staticmethod
+    def _truncate(text: str) -> str:
+        if len(text) <= MAX_TOOL_RESULT_CHARS:
+            return text
+        return f"{text[:MAX_TOOL_RESULT_CHARS]}\n[... truncated]"
 
     @staticmethod
     def render_skills(skills: list[Skill]) -> str:
