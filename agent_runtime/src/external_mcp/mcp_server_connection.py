@@ -5,6 +5,7 @@ import httpx2
 
 from logger import logger
 from mcp_connection import McpSession
+from models.external_mcp import McpToolInfo
 from shared_models.config import AnyMcpServerConfig
 from shared_models.mcp import McpServerState, McpStatus
 from tools.mcp_tool import McpTool
@@ -21,10 +22,15 @@ class McpServerConnection:
         self._generation = 0
         self._error: str | None = None
         self._failed_at: float | None = None
+        self._known_tools: list[McpToolInfo] = []
 
     @property
     def name(self) -> str:
         return self._server.name
+
+    @property
+    def known_tools(self) -> list[McpToolInfo]:
+        return self._known_tools
 
     @property
     def generation(self) -> int:
@@ -47,6 +53,9 @@ class McpServerConnection:
             session.close()
             self._report_failure(e)
             return None
+        self._known_tools = [
+            McpToolInfo(name=tool.name, description=tool.schema["function"].get("description") or "") for tool in tools
+        ]
         self._report_success()
         return session, tools
 

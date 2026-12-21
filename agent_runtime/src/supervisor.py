@@ -8,7 +8,7 @@ from agent import Agent, ContextCompressor, LanguageModel
 from api import RuntimeApi
 from clock import Clock
 from context_renderer import ContextRenderer
-from external_mcp import McpServerRegistry, McpTokenStore
+from external_mcp import McpServerRegistry, McpTokenStore, ToolPermissionStore
 from hooks import CronHook, TimeHook
 from loaders import ConfigLoader, SkillLoader
 from logger import logger
@@ -76,7 +76,7 @@ class Supervisor:
             lambda: self._mcp_servers.states(),
         )
         self._mcp_servers = McpServerRegistry(
-            self._config.agent.mcp_servers, McpTokenStore(), self._status_publisher.notify
+            self._config.agent.mcp_servers, McpTokenStore(), ToolPermissionStore(), self._status_publisher.notify
         )
         self._call_manager = self._create_call_manager()
 
