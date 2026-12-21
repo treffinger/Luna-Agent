@@ -15,6 +15,7 @@ TEXTS = {
     },
 }
 
+
 class McpCallbackView(MethodView):
     def __init__(self, language: str) -> None:
         self._language = language
