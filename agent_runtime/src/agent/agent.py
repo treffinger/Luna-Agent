@@ -20,6 +20,7 @@ from pydantic import BaseModel
 from tenacity import before_sleep_log, retry, retry_if_exception_type, stop_after_attempt, wait_random_exponential
 
 from context_renderer import ContextRenderer
+from external_mcp import AgentMcpTools
 from loaders import ConfigLoader
 from logger import logger
 from message_broker import MessageBroker
@@ -61,6 +62,7 @@ class Agent:
         message_broker: MessageBroker,
         user_id: str | None = None,
         on_activity_change: Callable[[], None] | None = None,
+        external_tools: AgentMcpTools | None = None,
     ) -> None:
         self.id = id
         self._user_id = user_id
@@ -73,7 +75,9 @@ class Agent:
         self._stopped = Event()
         self._message_broker = message_broker
         self._history: list[BaseModel] = [SystemMessage(content=prompt)]
+        self._builtin_tools = tools
         self._tools = tools
+        self._external_tools = external_tools
         self._default_recipient = default_recipient
         self._turn_start = 0
         self._message_broker.subscribe(self.id, self.add_message_to_queue)
@@ -110,8 +114,11 @@ class Agent:
                 logger.error(f'A turn of agent "{self.id}" failed.', exc_info=e)
             self._set_busy(False)
 
-        for tool in self._tools:
+        for tool in self._builtin_tools:
             tool.close()
+
+        if self._external_tools:
+            self._external_tools.close()
 
     def stop(self) -> None:
         self._stopped.set()
@@ -152,6 +159,7 @@ class Agent:
         self._turn_start = len(self._history)
         self._reports_action = False
         self._add_new_messages(messages)
+        self._refresh_tools()
 
         while not self._stopped.is_set():
             self._set_current_action("thinking")
@@ -172,6 +180,20 @@ class Agent:
 
             self._handle_tool_calls(response.tool_calls)
             self._add_new_messages(self._drain_inbox())
+
+    def _refresh_tools(self) -> None:
+        if not self._external_tools:
+            return
+
+        tools = list(self._builtin_tools)
+        names = {tool.name for tool in tools}
+        for tool in self._external_tools.tools():
+            if tool.name in names:
+                logger.warning(f'Skipping the MCP tool "{tool.name}" because another tool has the same name.')
+                continue
+            names.add(tool.name)
+            tools.append(tool)
+        self._tools = tools
 
     def _add_new_messages(self, messages: list[Message | TriggerEvent]) -> None:
         for message in messages:

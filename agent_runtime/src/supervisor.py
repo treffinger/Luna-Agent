@@ -3,19 +3,23 @@ from threading import Thread
 from uuid import uuid4
 
 import litellm
+from pydantic import TypeAdapter
 
-from activity_publisher import ActivityPublisher
 from agent import Agent
 from communication import CommunicationPolicy
 from context_renderer import ContextRenderer
+from external_mcp import McpServerRegistry, McpTokenStore
 from hooks import CronHook, TimeHook
 from loaders import ConfigLoader, SkillLoader
 from logger import logger
+from mcp_connection import McpSession
 from memory import MemoryStore, MemoryStoreError
-from message_broker import ACTIVITY_QUEUE, MessageBroker
+from message_broker import STATUS_QUEUE, MessageBroker
 from models import TriggerEvent
 from models.subagent import Subagent
 from shared_models.agent_activity import Action
+from shared_models.mcp_auth import McpAuthRequest
+from status_publisher import StatusPublisher
 from tools import (
     BaseTool,
     CreateMemory,
@@ -47,6 +51,7 @@ ASTERISK_HOST = "asterisk:8002"
 ARI_USER = "voice"
 ORCHESTRATOR_AGENT_ID = "00000000-0000-0000-0000-000000000000"
 USER_ID = "11111111-1111-1111-1111-111111111111"
+MCP_AUTH_QUEUE = "mcp-auth"
 ACTIVE_WINDOW_SECONDS = 120
 
 
@@ -54,17 +59,21 @@ class Supervisor:
     def __init__(self) -> None:
         self._config = ConfigLoader.load()
         self._agent_threads: list[Thread] = []
-        self._message_broker = MessageBroker(CommunicationPolicy(ORCHESTRATOR_AGENT_ID, {USER_ID, ACTIVITY_QUEUE}))
+        self._message_broker = MessageBroker(CommunicationPolicy(ORCHESTRATOR_AGENT_ID, {USER_ID, STATUS_QUEUE}))
         self._skill_loader = SkillLoader()
         self._memory_store = MemoryStore()
         self._workspace_client = WorkspaceClient(TERMINAL_WORKSPACE_API_URL)
         self._subagents: dict[str, Subagent] = {}
         self._orchestrator: Agent | None = None
-        self._activity_publisher = ActivityPublisher(
+        self._status_publisher = StatusPublisher(
             self._message_broker,
             self.list_active_subagents,
             self.get_orchestrator_current_action,
             lambda: self._call_manager is not None and self._call_manager.is_call_active,
+            lambda: self._mcp_servers.states(),
+        )
+        self._mcp_servers = McpServerRegistry(
+            self._config.agent.mcp_servers, McpTokenStore(), self._status_publisher.notify
         )
         self._call_manager = self._create_call_manager()
 
@@ -72,8 +81,12 @@ class Supervisor:
         self._register_model()
         if self._call_manager:
             self._call_manager.start()
+        self._mcp_servers.start()
+        self._message_broker.subscribe(
+            MCP_AUTH_QUEUE, self._mcp_servers.handle, TypeAdapter(McpAuthRequest).validate_json
+        )
         self._start_orchestrator_agent()
-        self._activity_publisher.start()
+        self._status_publisher.start()
 
     def _create_call_manager(self) -> CallManager | None:
         if not self._config.phone:
@@ -83,7 +96,7 @@ class Supervisor:
             self._config.phone,
             AriClient(ASTERISK_HOST, ARI_USER, self._config.phone.ari_password.get_secret_value()),
             self._message_broker,
-            self._activity_publisher.notify,
+            self._status_publisher.notify,
         )
 
     def _register_model(self) -> None:
@@ -119,14 +132,14 @@ class Supervisor:
                 DeleteHook(self),
                 DeleteSubagent(self),
                 *self._get_memory_tools(),
-                *McpTool.load(TERMINAL_WORKSPACE_MCP_URL),
-                *McpTool.load(BROWSER_MCP_URL),
-                *self._get_custom_mcp_tools(),
+                *McpTool.load(McpSession(TERMINAL_WORKSPACE_MCP_URL)),
+                *McpTool.load(McpSession(BROWSER_MCP_URL)),
             ],
             default_recipient=USER_ID,
             message_broker=self._message_broker,
             user_id=USER_ID,
-            on_activity_change=self._activity_publisher.notify,
+            on_activity_change=self._status_publisher.notify,
+            external_tools=self._mcp_servers.create_agent_tools(),
         )
         self._orchestrator = agent
         thread = Thread(target=agent.run)
@@ -152,13 +165,13 @@ class Supervisor:
                 StartCall(self._call_manager, agent_id),
                 ViewImage(self._workspace_client),
                 *self._get_memory_tools(),
-                *McpTool.load(TERMINAL_WORKSPACE_MCP_URL),
-                *McpTool.load(BROWSER_MCP_URL),
-                *self._get_custom_mcp_tools(),
+                *McpTool.load(McpSession(TERMINAL_WORKSPACE_MCP_URL)),
+                *McpTool.load(McpSession(BROWSER_MCP_URL)),
             ],
             default_recipient=ORCHESTRATOR_AGENT_ID,
             message_broker=self._message_broker,
-            on_activity_change=self._activity_publisher.notify,
+            on_activity_change=self._status_publisher.notify,
+            external_tools=self._mcp_servers.create_agent_tools(),
         )
         thread = Thread(target=agent.run)
         thread.start()
@@ -214,7 +227,7 @@ class Supervisor:
         if subagent.hook:
             subagent.hook.stop()
         subagent.agent.stop()
-        self._activity_publisher.notify()
+        self._status_publisher.notify()
         return True
 
     def _load_prompt(self, prompt_parts: list[str]) -> str:
@@ -242,6 +255,3 @@ class Supervisor:
             DeleteMemoryFile(self._memory_store),
             SetMemoryFileDescription(self._memory_store),
         ]
-
-    def _get_custom_mcp_tools(self) -> list[McpTool]:
-        return [tool for url in self._config.agent.mcp_servers for tool in McpTool.load(url)]

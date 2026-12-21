@@ -41,6 +41,7 @@ services:
       - ./skills:/mnt/builtin-skills:ro,z
       - ${DATA_DIR:-./data}/skills:/mnt/skills:ro,z
       - ${DATA_DIR:-./data}/memories:/mnt/memories:z
+      - mcp-auth:/mnt/mcp-auth
     networks:
       - message-broker-network
       - workspace-network
@@ -149,3 +150,4 @@ volumes:
   attachments:
   browser-files:
   push-data:
+  mcp-auth:

@@ -5,10 +5,10 @@ from litellm import mcp_client
 from mcp import Client
 from mcp.types import CallToolResult
 
+from mcp_connection import McpSession
 from models import ContentPart, ImageContent, TextContent
 
 from .base_tool import BaseTool
-from .mcp_session import McpSession
 
 MAX_OUTPUT_CHARS = 100_000
 MAX_IMAGE_CHARS = 10 * 1024 * 1024 * 4 // 3
@@ -22,11 +22,10 @@ class McpTool(BaseTool):
         self._session = session
 
     @classmethod
-    def load(cls, url: str) -> list[Self]:
+    def load(cls, session: McpSession) -> list[Self]:
         async def load_schemas(client: Client) -> list:
             return await mcp_client.load_mcp_tools(session=client.session, format="openai")
 
-        session = McpSession(url)
         return [cls(session, dict(schema)) for schema in session.run(load_schemas)]
 
     @property

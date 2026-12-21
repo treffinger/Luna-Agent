@@ -15,7 +15,7 @@ from logger import logger
 from shared_models.chat_elements import ChatElement, Message
 
 HOST = "message-broker"
-ACTIVITY_QUEUE = "agent-activity"
+STATUS_QUEUE = "status"
 CONNECTION_ERRORS = (AMQPError, OSError)
 RECONNECT_SECONDS = 5
 PUBLISH_ATTEMPTS = 10
@@ -42,7 +42,7 @@ class MessageBroker:
         self._send(element.recipient_id, element)
 
     def publish_status(self, status: BaseModel, ttl_seconds: int) -> None:
-        self._send(ACTIVITY_QUEUE, status, ttl_seconds)
+        self._send(STATUS_QUEUE, status, ttl_seconds)
 
     def _send(self, queue: str, payload: BaseModel, ttl_seconds: int | None = None) -> None:
         expiration = None if ttl_seconds is None else str(ttl_seconds * 1000)
@@ -56,30 +56,34 @@ class MessageBroker:
                 properties=BasicProperties(expiration=expiration),
             )
 
-    def subscribe(self, channel_id: str, callback: Callable[[Message], None]) -> None:
+    def subscribe[T](
+        self, channel_id: str, callback: Callable[[T], None], parse: Callable[[bytes], T] = Message.model_validate_json
+    ) -> None:
         unsubscribed = Event()
         self._subscriptions[channel_id] = unsubscribed
-        Thread(target=self._consume, args=(channel_id, callback, unsubscribed), daemon=True).start()
+        Thread(target=self._consume, args=(channel_id, callback, parse, unsubscribed), daemon=True).start()
 
     def unsubscribe(self, channel_id: str) -> None:
         unsubscribed = self._subscriptions.pop(channel_id, None)
         if unsubscribed:
             unsubscribed.set()
 
-    def _consume(self, channel_id: str, callback: Callable[[Message], None], unsubscribed: Event) -> None:
+    def _consume[T](
+        self, channel_id: str, callback: Callable[[T], None], parse: Callable[[bytes], T], unsubscribed: Event
+    ) -> None:
         while not unsubscribed.is_set():
             try:
-                self._consume_until_disconnected(channel_id, callback, unsubscribed)
+                self._consume_until_disconnected(channel_id, callback, parse, unsubscribed)
             except CONNECTION_ERRORS as e:
                 logger.warning(f'Lost the connection to the message broker for queue "{channel_id}": {e!r}')
             unsubscribed.wait(RECONNECT_SECONDS)
 
-    def _consume_until_disconnected(
-        self, channel_id: str, callback: Callable[[Message], None], unsubscribed: Event
+    def _consume_until_disconnected[T](
+        self, channel_id: str, callback: Callable[[T], None], parse: Callable[[bytes], T], unsubscribed: Event
     ) -> None:
         def on_message(ch, method, props, body):
             try:
-                callback(Message.model_validate_json(body))
+                callback(parse(body))
             except Exception as e:
                 logger.error(f'Discarding a message from queue "{channel_id}".', exc_info=e)
                 ch.basic_nack(method.delivery_tag, requeue=False)

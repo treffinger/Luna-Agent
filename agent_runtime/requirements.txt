@@ -1,4 +1,7 @@
 litellm[mcp]
+mcp>=2.3,<3
+httpx2
+authlib
 pydantic
 pika
 croniter
