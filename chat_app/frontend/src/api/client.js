@@ -33,6 +33,13 @@ export const postJson = (url, body, options = {}) =>
     ...options,
   });
 
+export const putJson = (url, body) =>
+  request(url, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
 export const deleteJson = (url, body) =>
   request(url, {
     method: "DELETE",

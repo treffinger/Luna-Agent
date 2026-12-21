@@ -50,6 +50,13 @@
         "login_required": "Sign-in required",
         "authorizing": "Signing in …",
         "unavailable": "Not reachable"
+      },
+      "tools": {
+        "title": "Tools",
+        "hint": "New tools are allowed. {name} still sees forbidden tools but cannot call them.",
+        "loading": "Loading tools …",
+        "empty": "No tools known yet. They appear once the server is reachable.",
+        "failed": "That did not work. Please try again."
       }
     }
   },

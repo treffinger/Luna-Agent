@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import MaskIcon from "./MaskIcon.vue";
 import McpServers from "./McpServers.vue";
+import ToggleSwitch from "./ToggleSwitch.vue";
 import logoutIcon from "../assets/logout.svg";
 import { AGENT_NAME } from "../config.js";
 import { useNotifications } from "../composables/useNotifications.js";
@@ -58,13 +59,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
             <h2 id="notifications-label" class="text-base font-semibold">{{ t("settings.notifications.title") }}</h2>
             <p id="notifications-hint" class="mt-1 text-sm text-muted">{{ hint }}</p>
           </div>
-          <button type="button" role="switch" :aria-checked="state === 'on'" aria-labelledby="notifications-label"
-            aria-describedby="notifications-hint" :disabled="!switchable || busy" @click="toggle"
-            class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full bg-surface transition-colors focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-default disabled:opacity-50 aria-checked:bg-accent">
-            <span
-              class="absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform"
-              :class="state === 'on' ? 'translate-x-5' : ''" />
-          </button>
+          <ToggleSwitch :checked="state === 'on'" :disabled="!switchable || busy" aria-labelledby="notifications-label"
+            aria-describedby="notifications-hint" @toggle="toggle" />
         </div>
       </section>
 

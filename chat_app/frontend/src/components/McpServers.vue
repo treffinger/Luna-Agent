@@ -1,10 +1,18 @@
 <script setup>
+import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import McpServerTools from "./McpServerTools.vue";
 import { useMcpServers } from "../composables/useMcpServers.js";
 
 const { t } = useI18n();
 const { servers, failed, connect, disconnect } = useMcpServers();
+const open = ref(new Set());
+
+function onToggle(name, event) {
+  if (event.target.open) open.value.add(name);
+  else open.value.delete(name);
+}
 
 const buttonClass =
   "shrink-0 cursor-pointer rounded-full border border-line px-4 py-2 text-sm font-semibold hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-none";
@@ -41,6 +49,13 @@ function canDisconnect({ auth, status }) {
           class="mt-2 inline-block text-sm font-semibold text-accent underline">
           {{ t("settings.mcp.openLogin") }}
         </a>
+        <details class="mt-2" @toggle="onToggle(server.name, $event)">
+          <summary
+            class="cursor-pointer rounded text-sm font-semibold text-accent focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-none">
+            {{ t("settings.mcp.tools.title") }}
+          </summary>
+          <McpServerTools v-if="open.has(server.name)" :server="server.name" />
+        </details>
       </li>
     </ul>
   </section>

@@ -1,6 +1,6 @@
 import { ref } from "vue";
 
-import { postJson } from "../api/client.js";
+import { getJson, postJson, putJson } from "../api/client.js";
 
 const servers = ref([]);
 const failed = ref(false);
@@ -23,5 +23,10 @@ export function useMcpServers() {
   const connect = (name) => post(name, "login", { origin: window.location.origin });
   const disconnect = (name) => post(name, "logout", {});
 
-  return { handlers, servers, failed, connect, disconnect };
+  const toolsUrl = (name) => `/api/mcp/${encodeURIComponent(name)}/tools`;
+  const loadTools = (name) => getJson(toolsUrl(name));
+  const setToolPermission = (name, tool, permission) =>
+    putJson(`${toolsUrl(name)}/${encodeURIComponent(tool)}`, { permission });
+
+  return { handlers, servers, failed, connect, disconnect, loadTools, setToolPermission };
 }

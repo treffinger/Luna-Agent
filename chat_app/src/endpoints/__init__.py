@@ -6,6 +6,8 @@ from .logout import LogoutView
 from .mcp_callback import McpCallbackView
 from .mcp_login import McpLoginView
 from .mcp_logout import McpLogoutView
+from .mcp_tool_permission import McpToolPermissionView
+from .mcp_tools import McpToolsView
 from .messages import MessagesView
 from .presence import PresenceView
 from .push_subscription import PushSubscriptionView
@@ -22,6 +24,8 @@ __all__ = [
     "McpCallbackView",
     "McpLoginView",
     "McpLogoutView",
+    "McpToolPermissionView",
+    "McpToolsView",
     "MessagesView",
     "PresenceView",
     "PushSubscriptionView",

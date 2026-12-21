@@ -17,6 +17,8 @@ from endpoints import (
     McpCallbackView,
     McpLoginView,
     McpLogoutView,
+    McpToolPermissionView,
+    McpToolsView,
     MessagesView,
     PresenceView,
     PushSubscriptionView,
@@ -78,6 +80,10 @@ app.add_url_rule("/files/<uuid:file_id>/<name>", view_func=FilesView.as_view("fi
 app.add_url_rule("/api/mcp/<name>/login", view_func=McpLoginView.as_view("mcp_login", runtime))
 app.add_url_rule("/api/mcp/<name>/logout", view_func=McpLogoutView.as_view("mcp_logout", runtime))
 app.add_url_rule("/api/mcp/callback", view_func=McpCallbackView.as_view("mcp_callback", app_config.language, runtime))
+app.add_url_rule("/api/mcp/<name>/tools", view_func=McpToolsView.as_view("mcp_tools", runtime))
+app.add_url_rule(
+    "/api/mcp/<name>/tools/<path:tool>", view_func=McpToolPermissionView.as_view("mcp_tool_permission", runtime)
+)
 
 if subscriptions is not None and presence is not None:
     app.add_url_rule(
