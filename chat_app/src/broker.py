@@ -16,7 +16,7 @@ from shared_models.mcp_auth import McpAuthRequest
 
 OUTGOING_QUEUE = "00000000-0000-0000-0000-000000000000"
 INCOMING_QUEUE = "11111111-1111-1111-1111-111111111111"
-ACTIVITY_QUEUE = "agent-activity"
+STATUS_QUEUE = "status"
 MCP_AUTH_QUEUE = "mcp-auth"
 MCP_AUTH_TTL_SECONDS = 60
 HOST = "message-broker"
@@ -72,7 +72,7 @@ def _consume_until_disconnected(callback: Callable[[IncomingElement], None]) -> 
 
     with BlockingConnection(ConnectionParameters(HOST)) as conn:
         ch = conn.channel()
-        for queue in (INCOMING_QUEUE, ACTIVITY_QUEUE):
+        for queue in (INCOMING_QUEUE, STATUS_QUEUE):
             ch.queue_declare(queue, durable=True)
             ch.basic_consume(queue=queue, on_message_callback=on_message)
         ch.start_consuming()
