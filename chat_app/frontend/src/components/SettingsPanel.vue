@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import MaskIcon from "./MaskIcon.vue";
+import McpServers from "./McpServers.vue";
 import logoutIcon from "../assets/logout.svg";
 import { AGENT_NAME } from "../config.js";
 import { useNotifications } from "../composables/useNotifications.js";
@@ -66,6 +67,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           </button>
         </div>
       </section>
+
+      <McpServers />
 
       <button type="button" @click="emit('logout')"
         class="flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-line bg-panel text-base font-semibold hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-none">

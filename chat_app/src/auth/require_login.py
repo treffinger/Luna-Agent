@@ -2,7 +2,7 @@ from flask import Response, jsonify, request
 
 from .user_session import UserSession
 
-PUBLIC_ENDPOINTS = frozenset({"static", "index", "session", "login", "service_worker"})
+PUBLIC_ENDPOINTS = frozenset({"static", "index", "session", "login", "service_worker", "mcp_callback"})
 
 
 def require_login() -> tuple[Response, int] | None:

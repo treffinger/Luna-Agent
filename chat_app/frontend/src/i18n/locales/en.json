@@ -37,6 +37,20 @@
       "needs-install": "On iPhone and iPad, add {name} to your Home Screen first, then open it from there.",
       "unsupported": "This browser does not support notifications.",
       "failed": "That did not work. Please try again."
+    },
+    "mcp": {
+      "title": "MCP servers",
+      "connect": "Connect",
+      "restart": "Restart",
+      "disconnect": "Disconnect",
+      "openLogin": "Open sign-in page",
+      "failed": "That did not work. Please try again.",
+      "status": {
+        "connected": "Connected",
+        "login_required": "Sign-in required",
+        "authorizing": "Signing in …",
+        "unavailable": "Not reachable"
+      }
     }
   },
   "receipt": {

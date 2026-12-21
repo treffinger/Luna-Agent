@@ -13,6 +13,9 @@ from endpoints import (
     IndexView,
     LoginView,
     LogoutView,
+    McpCallbackView,
+    McpLoginView,
+    McpLogoutView,
     MessagesView,
     PresenceView,
     PushSubscriptionView,
@@ -65,6 +68,9 @@ app.add_url_rule("/api/history", view_func=HistoryView.as_view("history", chat_l
 app.add_url_rule("/messages", view_func=MessagesView.as_view("messages", chat_log))
 app.add_url_rule("/stream", view_func=StreamView.as_view("stream", chat_log))
 app.add_url_rule("/files/<uuid:file_id>/<name>", view_func=FilesView.as_view("files"))
+app.add_url_rule("/api/mcp/<name>/login", view_func=McpLoginView.as_view("mcp_login"))
+app.add_url_rule("/api/mcp/<name>/logout", view_func=McpLogoutView.as_view("mcp_logout"))
+app.add_url_rule("/api/mcp/callback", view_func=McpCallbackView.as_view("mcp_callback", app_config.language))
 
 if subscriptions is not None and presence is not None:
     app.add_url_rule(

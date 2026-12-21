@@ -3,6 +3,9 @@ from .history import HistoryView
 from .index import IndexView
 from .login import LoginView
 from .logout import LogoutView
+from .mcp_callback import McpCallbackView
+from .mcp_login import McpLoginView
+from .mcp_logout import McpLogoutView
 from .messages import MessagesView
 from .presence import PresenceView
 from .push_subscription import PushSubscriptionView
@@ -16,6 +19,9 @@ __all__ = [
     "IndexView",
     "LoginView",
     "LogoutView",
+    "McpCallbackView",
+    "McpLoginView",
+    "McpLogoutView",
     "MessagesView",
     "PresenceView",
     "PushSubscriptionView",

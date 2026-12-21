@@ -3,6 +3,7 @@ from threading import Lock
 
 from models import IncomingElement
 from shared_models.agent_activity import CallActivity, OrchestratorStatus, SubagentActivity
+from shared_models.mcp_auth import McpServerStates
 
 type HubEntry = tuple[int | None, IncomingElement]
 
@@ -27,7 +28,7 @@ class StreamHub:
 
     def publish(self, message: IncomingElement, seq: int | None = None) -> None:
         with self._lock:
-            if isinstance(message, (SubagentActivity, OrchestratorStatus, CallActivity)):
+            if isinstance(message, (SubagentActivity, OrchestratorStatus, CallActivity, McpServerStates)):
                 self._latest_states[type(message)] = message
             for queue in self._subscribers:
                 queue.put((seq, message))
