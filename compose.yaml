@@ -44,6 +44,7 @@ services:
       - mcp-auth:/mnt/mcp-auth
     networks:
       - message-broker-network
+      - runtime-network
       - workspace-network
       - browser-network
       - voice-network
@@ -86,6 +87,7 @@ services:
       - ./config.yml:/app/config.yml:ro,z
     networks:
       - message-broker-network
+      - runtime-network
       - web-network
     depends_on:
       message-broker:
@@ -139,6 +141,8 @@ services:
 
 networks:
   message-broker-network:
+    internal: true
+  runtime-network:
     internal: true
   workspace-network:
     internal: true
