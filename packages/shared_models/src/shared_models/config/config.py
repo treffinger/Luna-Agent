@@ -1,3 +1,5 @@
+from zoneinfo import ZoneInfo
+
 from pydantic import BaseModel, ConfigDict
 
 from .agent_config import AgentConfig
@@ -11,3 +13,4 @@ class Config(BaseModel):
     agent: AgentConfig
     app: AppConfig
     phone: PhoneConfig | None = None
+    timezone: ZoneInfo = ZoneInfo("UTC")

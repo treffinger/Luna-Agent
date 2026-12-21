@@ -2,7 +2,7 @@ from datetime import datetime
 from threading import Event, Thread
 from typing import Callable, override
 
-from clock import TIMEZONE, Clock
+from clock import Clock
 from models import TriggerEvent
 
 from .base_hook import BaseHook
@@ -22,6 +22,6 @@ class TimeHook(BaseHook):
         self._stopped.set()
 
     def _run(self, emit: Callable[[TriggerEvent], None]) -> None:
-        if self._stopped.wait((self._target_time - datetime.now(TIMEZONE)).total_seconds()):
+        if self._stopped.wait((self._target_time - datetime.now(Clock.timezone)).total_seconds()):
             return
         emit(TriggerEvent(type="time"))

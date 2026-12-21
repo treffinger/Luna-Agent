@@ -49,6 +49,9 @@ app:
   # A "mailto:" address or "https://" URL which the push services can use to contact you.
   # push-contact: mailto:you@example.com
 
+# Optional: time zone of all timestamps and scheduled tasks (default: UTC)
+# timezone: Europe/Berlin
+
 # Optional: phone calls
 # phone:
 #   # OpenAI API key for the voice model

@@ -6,6 +6,7 @@ import litellm
 from pydantic import TypeAdapter
 
 from agent import Agent
+from clock import Clock
 from context_renderer import ContextRenderer
 from external_mcp import McpServerRegistry, McpTokenStore
 from hooks import CronHook, TimeHook
@@ -57,6 +58,7 @@ ACTIVE_WINDOW_SECONDS = 120
 class Supervisor:
     def __init__(self) -> None:
         self._config = ConfigLoader.load()
+        Clock.timezone = self._config.timezone
         self._agent_threads: list[Thread] = []
         self._message_broker = MessageBroker(CommunicationPolicy(ORCHESTRATOR_AGENT_ID, {USER_ID, STATUS_QUEUE}))
         self._skill_loader = SkillLoader()

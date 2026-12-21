@@ -6,6 +6,7 @@ from flask import Flask
 import broker
 from auth import Authenticator, require_login
 from chat_history import ChatLog
+from clock import Clock
 from config import ConfigLoader
 from endpoints import (
     FilesView,
@@ -27,7 +28,9 @@ from incoming_dispatcher import IncomingDispatcher
 from push import PUSH_PATH, NotificationBuilder, PresenceTracker, PushNotifier, SubscriptionStore, VapidKeys
 from stream_hub import hub
 
-app_config = ConfigLoader.load().app
+config = ConfigLoader.load()
+Clock.timezone = config.timezone
+app_config = config.app
 password_hash = app_config.password_hash.get_secret_value()
 chat_log = ChatLog(broker.INCOMING_QUEUE)
 

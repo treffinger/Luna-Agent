@@ -4,7 +4,7 @@ from typing import Callable, override
 
 from croniter import croniter
 
-from clock import TIMEZONE
+from clock import Clock
 from models import TriggerEvent
 
 from .base_hook import BaseHook
@@ -24,9 +24,9 @@ class CronHook(BaseHook):
         self._stopped.set()
 
     def _run(self, emit: Callable[[TriggerEvent], None]) -> None:
-        schedule = croniter(self._expression, datetime.now(TIMEZONE))
+        schedule = croniter(self._expression, datetime.now(Clock.timezone))
         while True:
             next_run = schedule.get_next(datetime)
-            if self._stopped.wait((next_run - datetime.now(TIMEZONE)).total_seconds()):
+            if self._stopped.wait((next_run - datetime.now(Clock.timezone)).total_seconds()):
                 return
             emit(TriggerEvent(type="cron"))
