@@ -3,7 +3,7 @@ from threading import Lock
 
 from models import IncomingElement
 from shared_models.agent_activity import CallActivity, OrchestratorStatus, SubagentActivity
-from shared_models.mcp_auth import McpServerStates
+from shared_models.mcp import McpServerStates
 
 type HubEntry = tuple[int | None, IncomingElement]
 

@@ -26,13 +26,17 @@ from endpoints import (
 )
 from incoming_dispatcher import IncomingDispatcher
 from push import PUSH_PATH, NotificationBuilder, PresenceTracker, PushNotifier, SubscriptionStore, VapidKeys
+from runtime_client import RuntimeClient
 from stream_hub import hub
+
+RUNTIME_API_URL = "http://agent-runtime:8003/api"
 
 config = ConfigLoader.load()
 Clock.timezone = config.timezone
 app_config = config.app
 password_hash = app_config.password_hash.get_secret_value()
 chat_log = ChatLog(broker.INCOMING_QUEUE)
+runtime = RuntimeClient(RUNTIME_API_URL, app_config.runtime_api_token.get_secret_value())
 
 subscriptions: SubscriptionStore | None = None
 presence: PresenceTracker | None = None
@@ -71,9 +75,9 @@ app.add_url_rule("/api/history", view_func=HistoryView.as_view("history", chat_l
 app.add_url_rule("/messages", view_func=MessagesView.as_view("messages", chat_log))
 app.add_url_rule("/stream", view_func=StreamView.as_view("stream", chat_log))
 app.add_url_rule("/files/<uuid:file_id>/<name>", view_func=FilesView.as_view("files"))
-app.add_url_rule("/api/mcp/<name>/login", view_func=McpLoginView.as_view("mcp_login"))
-app.add_url_rule("/api/mcp/<name>/logout", view_func=McpLogoutView.as_view("mcp_logout"))
-app.add_url_rule("/api/mcp/callback", view_func=McpCallbackView.as_view("mcp_callback", app_config.language))
+app.add_url_rule("/api/mcp/<name>/login", view_func=McpLoginView.as_view("mcp_login", runtime))
+app.add_url_rule("/api/mcp/<name>/logout", view_func=McpLogoutView.as_view("mcp_logout", runtime))
+app.add_url_rule("/api/mcp/callback", view_func=McpCallbackView.as_view("mcp_callback", app_config.language, runtime))
 
 if subscriptions is not None and presence is not None:
     app.add_url_rule(
