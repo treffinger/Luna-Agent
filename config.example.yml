@@ -15,9 +15,28 @@ agent:
   # endpoint: https://llm.example.com/v1
 
   # Optional: additional MCP servers (streamable HTTP) whose tools the agents can use.
-  # They must be reachable when Luna starts.
+  # Every server needs a unique name (letters, digits, "-" and "_"), its URL and "auth": none, bearer or oauth.
   # mcp-servers:
-  #   - https://mcp.example.com/mcp
+  #   - name: open
+  #     url: https://mcp.example.com/mcp
+  #     auth: none
+  #   - name: with-token
+  #     url: https://mcp.example.com/mcp
+  #     auth: bearer
+  #     token: ""
+  #   # You sign in to OAuth servers in the settings of the web interface.
+  #   - name: with-login
+  #     url: https://mcp.example.com/mcp
+  #     auth: oauth
+  #   # For servers without dynamic client registration, register a client at the provider with the redirect URI https://<address of Luna>:8443/api/mcp/callback and enter its client ID here.
+  #   - name: with-own-client
+  #     url: https://mcp.example.com/mcp
+  #     auth: oauth
+  #     client-id: ""
+  #     # Optional
+  #     client-secret: ""
+  #     # Optional: list of scopes. Without it, the scopes of the server are requested.
+  #     scopes: [read, write]
 
 app:
   # Language of the web interface: de or en
