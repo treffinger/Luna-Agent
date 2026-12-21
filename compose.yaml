@@ -42,6 +42,7 @@ services:
       - ${DATA_DIR:-./data}/skills:/mnt/skills:ro,z
       - ${DATA_DIR:-./data}/memories:/mnt/memories:z
       - mcp-auth:/mnt/mcp-auth
+      - mcp-permissions:/mnt/mcp-permissions
     networks:
       - message-broker-network
       - runtime-network
@@ -155,3 +156,4 @@ volumes:
   browser-files:
   push-data:
   mcp-auth:
+  mcp-permissions:
