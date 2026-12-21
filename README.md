@@ -81,12 +81,9 @@ docker compose restart agent-runtime chat-app
 
 To find out what is lost in the process, see [What is lost on a restart?](#what-is-lost-on-a-restart)
 
-- **Limited context:** The agent's internal history is currently not shortened.
-  After running for a longer time, it can exceed the language model's context window, so that Luna no longer responds.
-  A restart helps in this case, too.
-- **Ongoing API costs:** Luna automatically becomes active every 15 minutes and sends requests to the language model, even if you don't write anything.
-  This causes ongoing costs, which can rise with the length of the history.
-  It is recommended to set a spending limit with the provider of the language model.
+**Ongoing API costs:** Luna automatically becomes active every 15 minutes and sends requests to the language model, even if you don't write anything.
+This causes ongoing costs, which can rise with the length of the history.
+It is recommended to set a spending limit with the provider of the language model.
 
 # FAQ
 
@@ -134,6 +131,14 @@ Yes, see the section [Storage location](#storage-location).
 
 In general, all language models that LiteLLM can talk to are supported.
 One requirement, however, is that the model supports reasoning and tools.
+Its context window should also be well above 50,000 tokens, see [What happens when the history gets too long?](#what-happens-when-the-history-gets-too-long)
+
+### What happens when the history gets too long?
+
+When an agent's internal history gets too long, the language model summarizes it, and the agent continues working with the summary.
+You can set the size at which this happens in `config.yml` under `agent` -> `compression-threshold` (in tokens, at least 50,000, default 150,000).
+The value should be well below the language model's context window.
+The default suits models with a context window of 200,000 tokens or more; for smaller windows, you should lower the value.
 
 ### Which languages does the web interface offer?
 

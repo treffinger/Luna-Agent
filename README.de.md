@@ -81,12 +81,9 @@ docker compose restart agent-runtime chat-app
 
 Was dabei verloren geht, steht unter [Was geht bei einem Neustart verloren?](#was-geht-bei-einem-neustart-verloren)
 
-- **Begrenzter Kontext:** Der interne Verlauf des Agenten wird aktuell nicht gekürzt.
-  Nach längerer Laufzeit kann er das Kontextfenster des Sprachmodells überschreiten, sodass Luna nicht mehr antwortet.
-  Auch dann hilft ein Neustart.
-- **Laufende API-Kosten:** Luna wird alle 15 Minuten automatisch aktiv und sendet dabei Anfragen an das Sprachmodell, auch wenn du nichts schreibst.
-  Dadurch entstehen laufend Kosten, die mit der Länge des Verlaufs steigen können.
-  Es wird empfohlen, beim Anbieter des Sprachmodells ein Ausgabenlimit zu setzen.
+**Laufende API-Kosten:** Luna wird alle 15 Minuten automatisch aktiv und sendet dabei Anfragen an das Sprachmodell, auch wenn du nichts schreibst.
+Dadurch entstehen laufend Kosten, die mit der Länge des Verlaufs steigen können.
+Es wird empfohlen, beim Anbieter des Sprachmodells ein Ausgabenlimit zu setzen.
 
 # FAQ
 
@@ -134,6 +131,14 @@ Ja, siehe Abschnitt [Speicherort](#speicherort).
 
 Grundsätzlich werden alle Sprachmodelle unterstützt, die LiteLLM ansprechen kann.
 Eine Anforderung ist jedoch, dass das Modell Reasoning und Tools unterstützt.
+Außerdem sollte das Kontextfenster deutlich größer als 50.000 Tokens sein, siehe [Was passiert, wenn der Verlauf zu lang wird?](#was-passiert-wenn-der-verlauf-zu-lang-wird)
+
+### Was passiert, wenn der Verlauf zu lang wird?
+
+Wird der interne Verlauf eines Agenten zu lang, fasst das Sprachmodell ihn zusammen, und der Agent arbeitet mit der Zusammenfassung weiter.
+Ab welcher Größe das passiert, kannst du in der `config.yml` unter `agent` -> `compression-threshold` festlegen (in Tokens, mindestens 50.000, Standard 150.000).
+Der Wert sollte deutlich unter dem Kontextfenster des Sprachmodells liegen.
+Der Standard passt zu Modellen mit einem Kontextfenster ab 200.000 Tokens, bei kleineren Fenstern solltest du den Wert senken.
 
 ### Welche Sprachen gibt es in der Web-Oberfläche?
 
