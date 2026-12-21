@@ -20,6 +20,7 @@ class AgentConfig(BaseModel):
     llm_api_key: SecretStr = Field(alias="llm-api-key")
     endpoint: HttpUrlString | None = None
     reasoning_effort: ReasoningEffort = Field(alias="reasoning-effort")
+    compression_threshold: int = Field(default=100_000, ge=50_000, alias="compression-threshold")
     mcp_servers: tuple[AnyMcpServerConfig, ...] = Field(default=(), alias="mcp-servers")
 
     @field_validator("mcp_servers")
