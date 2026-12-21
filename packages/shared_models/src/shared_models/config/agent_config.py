@@ -1,9 +1,16 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
-type HttpUrlString = Annotated[str, Field(pattern=r"^https?://\S+$")]
+from .bearer_mcp_server_config import BearerMcpServerConfig
+from .config_types import HttpUrlString
+from .no_auth_mcp_server_config import NoAuthMcpServerConfig
+from .oauth_mcp_server_config import OAuthMcpServerConfig
+
 type ReasoningEffort = Literal["minimal", "low", "medium", "high", "xhigh", "max"]
+type AnyMcpServerConfig = Annotated[
+    NoAuthMcpServerConfig | BearerMcpServerConfig | OAuthMcpServerConfig, Field(discriminator="auth")
+]
 
 
 class AgentConfig(BaseModel):
@@ -13,4 +20,11 @@ class AgentConfig(BaseModel):
     llm_api_key: SecretStr = Field(alias="llm-api-key")
     endpoint: HttpUrlString | None = None
     reasoning_effort: ReasoningEffort = Field(alias="reasoning-effort")
-    mcp_servers: tuple[HttpUrlString, ...] = Field(default=(), alias="mcp-servers")
+    mcp_servers: tuple[AnyMcpServerConfig, ...] = Field(default=(), alias="mcp-servers")
+
+    @field_validator("mcp_servers")
+    @classmethod
+    def _check_unique_names(cls, value: tuple[AnyMcpServerConfig, ...]) -> tuple[AnyMcpServerConfig, ...]:
+        if len({server.name.lower() for server in value}) != len(value):
+            raise ValueError("Every MCP server needs its own 'name'.")
+        return value
