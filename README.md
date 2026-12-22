@@ -62,12 +62,14 @@ With a self-signed certificate, the browser shows a warning, and push notificati
 ## Setting a password
 
 The web interface is protected by a password.
-The configuration file only stores its hash, which you create with the following command:
+The configuration file only stores its hash.
+You create it with the tool container, which only starts on demand:
 
 ```bash
-docker compose run --rm --no-deps chat-app python src/hash_password.py
+docker compose run --rm tools
 ```
 
+Select `Generate password hash` in the menu and enter your password twice.
 Enter the printed line in `config.yml` under `app` -> `password-hash`.
 
 # Known limitations

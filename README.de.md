@@ -62,12 +62,14 @@ Bei einem selbstsignierten Zertifikat zeigt der Browser eine Warnung an, und Pus
 ## Passwort setzen
 
 Die Web-Oberfläche ist durch ein Passwort geschützt.
-In der Konfigurationsdatei wird nur dessen Hash gespeichert, den du mit folgendem Befehl erzeugst:
+In der Konfigurationsdatei wird nur dessen Hash gespeichert.
+Du erzeugst ihn mit dem Tool-Container, der nur bei Bedarf startet:
 
 ```bash
-docker compose run --rm --no-deps chat-app python src/hash_password.py
+docker compose run --rm tools
 ```
 
+Wähle im Menü `Generate password hash` und gib dein Passwort zweimal ein.
 Trage die ausgegebene Zeile in der `config.yml` unter `app` -> `password-hash` ein.
 
 # Bekannte Einschränkungen
