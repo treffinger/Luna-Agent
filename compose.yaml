@@ -114,6 +114,13 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  tools:
+    build: ./tool_container
+    init: true
+    profiles:
+      - tools
+    network_mode: none
+
   browser:
     build: ./browser
     init: true

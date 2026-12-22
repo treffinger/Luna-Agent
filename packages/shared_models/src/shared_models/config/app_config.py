@@ -22,6 +22,6 @@ class AppConfig(BaseModel):
     def _check_scrypt(cls, value: SecretStr) -> SecretStr:
         if not SCRYPT_HASH.fullmatch(value.get_secret_value()):
             raise ValueError(
-                "'password-hash' must be a Werkzeug scrypt hash (scrypt:N:r:p$salt$hash), create it with chat_app/src/hash_password.py."
+                "'password-hash' must be a Werkzeug scrypt hash (scrypt:N:r:p$salt$hash), create it with the 'tools' service (docker compose run --rm tools)."
             )
         return value
