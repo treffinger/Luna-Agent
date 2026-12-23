@@ -37,7 +37,7 @@ services:
       dockerfile: agent_runtime/Dockerfile
     init: true
     volumes:
-      - ./config.yml:/app/config.yml:ro,z
+      - ${CONFIG_FILE_PATH:-./config.yml}:/app/config.yml:ro,z
       - ./skills:/mnt/builtin-skills:ro,z
       - ${DATA_DIR:-./data}/skills:/mnt/skills:ro,z
       - ${DATA_DIR:-./data}/memories:/mnt/memories:z
@@ -66,7 +66,7 @@ services:
       dockerfile: asterisk/Dockerfile
     init: true
     volumes:
-      - ./config.yml:/etc/voice/config.yml:ro,z
+      - ${CONFIG_FILE_PATH:-./config.yml}:/etc/voice/config.yml:ro,z
     networks:
       - voice-network
     healthcheck:
@@ -85,7 +85,7 @@ services:
       - attachments:/attachments
       - ${DATA_DIR:-./data}/chat-history:/history:z
       - push-data:/push
-      - ./config.yml:/app/config.yml:ro,z
+      - ${CONFIG_FILE_PATH:-./config.yml}:/app/config.yml:ro,z
     networks:
       - message-broker-network
       - runtime-network

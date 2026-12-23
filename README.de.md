@@ -27,6 +27,9 @@ Standardmäßig ist das das Verzeichnis `data/` im Projekt-Ordner.
 Wenn du einen anderen Ort verwenden möchtest, setze `DATA_DIR` in der Datei `.env` (Vorlage: `.env.example`).
 Dateianhänge und die Daten für Push-Benachrichtigungen liegen dagegen in Docker-Volumes.
 
+Die `config.yml` liegt standardmäßig direkt im Projekt-Ordner.
+Einen anderen Pfad kannst du in der `.env` mit `CONFIG_FILE_PATH` angeben.
+
 ## Docker
 
 Zum Starten benötigst du Docker oder Podman mit Compose.
@@ -68,7 +71,7 @@ Das Tool fragt der Reihe nach:
 Passwörter und Schlüssel werden beim Tippen nicht angezeigt.
 
 Am Ende gibt das Tool die fertige Konfiguration am Bildschirm aus.
-Speichere sie als `config.yml` im Projektverzeichnis.
+Speichere sie als `config.yml` im Projektverzeichnis oder unter dem Pfad, den du in `CONFIG_FILE_PATH` angegeben hast.
 Sie enthält Zugangsdaten, daher solltest du danach den Verlauf deines Terminals leeren.
 
 ## Zertifikat erstellen

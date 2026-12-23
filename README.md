@@ -27,6 +27,9 @@ By default, this is the `data/` directory in the project folder.
 If you want to use a different location, set `DATA_DIR` in the `.env` file (template: `.env.example`).
 File attachments and the data for push notifications, however, are kept in Docker volumes.
 
+By default, `config.yml` is located directly in the project folder.
+You can specify a different path with `CONFIG_FILE_PATH` in the `.env` file.
+
 ## Docker
 
 To start the project, you need Docker or Podman with Compose.
@@ -68,7 +71,7 @@ The tool asks, in order, for:
 Passwords and keys are not shown while you type.
 
 At the end, the tool prints the finished configuration on the screen.
-Save it as `config.yml` in the project directory.
+Save it as `config.yml` in the project directory or at the path you set in `CONFIG_FILE_PATH`.
 It contains credentials, so you should clear the history of your terminal afterwards.
 
 ## Creating a certificate
