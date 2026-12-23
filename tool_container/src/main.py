@@ -1,12 +1,12 @@
 from rich.console import Console
 
 from menu import Menu
-from tools import HashPasswordTool
+from tools import GenerateConfigTool, HashPasswordTool
 
 
 def main() -> None:
     console = Console()
-    menu = Menu(console, [HashPasswordTool()])
+    menu = Menu(console, [HashPasswordTool(), GenerateConfigTool()])
     try:
         menu.run()
     except (KeyboardInterrupt, EOFError):

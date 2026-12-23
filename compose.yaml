@@ -115,7 +115,9 @@ services:
     restart: unless-stopped
 
   tools:
-    build: ./tool_container
+    build:
+      context: .
+      dockerfile: tool_container/Dockerfile
     init: true
     profiles:
       - tools
