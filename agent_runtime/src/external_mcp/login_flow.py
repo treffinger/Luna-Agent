@@ -21,7 +21,9 @@ from shared_models.mcp import McpLoginCallback
 
 from .error_description import describe_error
 from .login_adjustments import apply_client_authentication, apply_configured_scopes
+from .login_challenge_transport import LoginChallengeTransport
 from .memory_token_storage import MemoryTokenStorage
+from .root_issuer_transport import RootIssuerTransport
 
 CLIENT_NAME = "Luna"
 LOGIN_TIMEOUT_SECONDS = 600
@@ -79,7 +81,8 @@ class LoginFlow:
             self._wait_for_callback,
         )
         try:
-            async with create_http_client(provider) as http_client:
+            http_transport = RootIssuerTransport(LoginChallengeTransport(self._server.url))
+            async with create_http_client(provider, http_transport) as http_client:
                 transport = streamable_http_client(self._server.url, http_client=http_client)
                 async with Client(transport, mode="legacy") as client:
                     await client.list_tools()
