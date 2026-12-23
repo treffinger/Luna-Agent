@@ -13,7 +13,7 @@ from message_broker import MessageBroker
 from models import ToolResult, TriggerEvent, UserMessage
 from models.language_model import Completion
 from shared_models.agent_activity import Action
-from shared_models.chat_elements import Message, ReadReceipt
+from shared_models.chat_elements import ChatElement, Message, ReadReceipt
 from tool_action_mapper import ToolActionMapper
 from tools import BaseTool
 
@@ -47,7 +47,7 @@ class Agent:
         self._activity = ActivityTracker(on_activity_change)
         self._history = ContextHistory(prompt)
         self._toolbox = Toolbox(id, tools, external_tools)
-        self._inbox: Queue[Message | TriggerEvent] = Queue()
+        self._inbox: Queue[ChatElement | TriggerEvent] = Queue()
         self._stopped = Event()
         self._message_broker.subscribe(self.id, self.add_message_to_queue)
 
@@ -87,10 +87,10 @@ class Agent:
     def add_event_to_queue(self, event: TriggerEvent) -> None:
         self._inbox.put(event)
 
-    def add_message_to_queue(self, message: Message) -> None:
+    def add_message_to_queue(self, message: ChatElement) -> None:
         self._inbox.put(message)
 
-    def _drain_inbox(self) -> list[Message | TriggerEvent]:
+    def _drain_inbox(self) -> list[ChatElement | TriggerEvent]:
         messages = []
         try:
             while True:
@@ -98,7 +98,7 @@ class Agent:
         except (Empty, ShutDown):
             return messages
 
-    def _run_turn(self, messages: list[Message | TriggerEvent]) -> None:
+    def _run_turn(self, messages: list[ChatElement | TriggerEvent]) -> None:
         self._history.start_turn()
         self._add_new_messages(messages)
         self._toolbox.refresh()
@@ -134,14 +134,14 @@ class Agent:
             self._compressor.compress(self._history, self.id)
             return self._language_model.complete(self._history.to_request(), self._toolbox.schemas())
 
-    def _add_new_messages(self, messages: list[Message | TriggerEvent]) -> None:
+    def _add_new_messages(self, messages: list[ChatElement | TriggerEvent]) -> None:
         for message in messages:
-            if isinstance(message, Message):
+            if not isinstance(message, TriggerEvent):
                 self._activity.report_actions()
             self._history.append(UserMessage(content=ContextRenderer.render_user_message(message)))
             self._send_read_receipt(message)
 
-    def _send_read_receipt(self, message: Message | TriggerEvent) -> None:
+    def _send_read_receipt(self, message: ChatElement | TriggerEvent) -> None:
         if not isinstance(message, Message) or message.sender_id != self._user_id:
             return
 

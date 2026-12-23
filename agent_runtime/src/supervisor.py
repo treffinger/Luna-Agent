@@ -20,6 +20,7 @@ from models.subagent import Subagent
 from shared_models.agent_activity import Action
 from status_publisher import StatusPublisher
 from tools import (
+    AskUser,
     BaseTool,
     CreateMemory,
     CreateMemoryFile,
@@ -126,6 +127,7 @@ class Supervisor:
             tools=[
                 SendMessage(self._message_broker, ORCHESTRATOR_AGENT_ID),
                 ReactToMessage(self._message_broker, ORCHESTRATOR_AGENT_ID, USER_ID),
+                AskUser(self._message_broker, ORCHESTRATOR_AGENT_ID, USER_ID),
                 SendFile(self._message_broker, ORCHESTRATOR_AGENT_ID, USER_ID, self._workspace_client),
                 ViewImage(self._workspace_client),
                 InvokeSubagent(self),

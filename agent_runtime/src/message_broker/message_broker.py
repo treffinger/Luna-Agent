@@ -1,17 +1,17 @@
 import logging
 from threading import Event, Thread
-from typing import Callable
+from typing import Annotated, Callable
 
 from pika.adapters.blocking_connection import BlockingConnection
 from pika.connection import ConnectionParameters
 from pika.exceptions import AMQPError
 from pika.spec import BasicProperties
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, TypeAdapter
 from tenacity import before_sleep_log, retry, retry_if_exception_type, stop_after_attempt, wait_fixed
 
 from clock import Clock
 from logger import logger
-from shared_models.chat_elements import ChatElement, Message
+from shared_models.chat_elements import ChatElement, ChoiceAnswer, Message
 
 from .communication_policy import CommunicationPolicy
 
@@ -20,6 +20,7 @@ STATUS_QUEUE = "status"
 CONNECTION_ERRORS = (AMQPError, OSError)
 RECONNECT_SECONDS = 5
 PUBLISH_ATTEMPTS = 10
+INCOMING_CHAT_ELEMENT_ADAPTER = TypeAdapter(Annotated[Message | ChoiceAnswer, Field(discriminator="type")])
 
 
 class MessageBroker:
@@ -57,7 +58,7 @@ class MessageBroker:
                 properties=BasicProperties(expiration=expiration),
             )
 
-    def subscribe(self, channel_id: str, callback: Callable[[Message], None]) -> None:
+    def subscribe(self, channel_id: str, callback: Callable[[ChatElement], None]) -> None:
         unsubscribed = Event()
         self._subscriptions[channel_id] = unsubscribed
         Thread(target=self._consume, args=(channel_id, callback, unsubscribed), daemon=True).start()
@@ -67,7 +68,7 @@ class MessageBroker:
         if unsubscribed:
             unsubscribed.set()
 
-    def _consume(self, channel_id: str, callback: Callable[[Message], None], unsubscribed: Event) -> None:
+    def _consume(self, channel_id: str, callback: Callable[[ChatElement], None], unsubscribed: Event) -> None:
         while not unsubscribed.is_set():
             try:
                 self._consume_until_disconnected(channel_id, callback, unsubscribed)
@@ -76,11 +77,11 @@ class MessageBroker:
             unsubscribed.wait(RECONNECT_SECONDS)
 
     def _consume_until_disconnected(
-        self, channel_id: str, callback: Callable[[Message], None], unsubscribed: Event
+        self, channel_id: str, callback: Callable[[ChatElement], None], unsubscribed: Event
     ) -> None:
         def on_message(ch, method, props, body):
             try:
-                callback(Message.model_validate_json(body))
+                callback(INCOMING_CHAT_ELEMENT_ADAPTER.validate_json(body))
             except Exception as e:
                 logger.error(f'Discarding a message from queue "{channel_id}".', exc_info=e)
                 ch.basic_nack(method.delivery_tag, requeue=False)

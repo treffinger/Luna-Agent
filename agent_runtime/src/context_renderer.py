@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from clock import Clock
 from models import AgentMessage, Skill, TextContent, ToolResult, TriggerEvent, UserMessage
 from models.memory import MemoryFile
-from shared_models.chat_elements import Message
+from shared_models.chat_elements import ChatElement, ChoiceAnswer, Message
 
 ATTACHMENT_DIR = "/mnt/attachments"
 MAX_TOOL_RESULT_CHARS = 20_000
@@ -14,11 +14,28 @@ MAX_TOOL_RESULT_CHARS = 20_000
 
 class ContextRenderer:
     @staticmethod
-    def render_user_message(message: Message | TriggerEvent) -> str:
+    def render_user_message(message: ChatElement | TriggerEvent) -> str:
         if isinstance(message, TriggerEvent):
-            return f"<event>\n<type>{message.type}</type>\n<timestamp>{message.timestamp}</timestamp>\n</event>"
-
-        else:
+            # fmt: off
+            return (
+                "<event>\n"
+                f"<type>{message.type}</type>\n"
+                f"<timestamp>{message.timestamp}</timestamp>\n"
+                "</event>"
+            )
+            # fmt: on
+        elif isinstance(message, ChoiceAnswer):
+            options = "".join(f"<option>{option}</option>\n" for option in message.selected)
+            return (
+                "<choice-answer>\n"
+                f"<sender-id>{message.sender_id}</sender-id>\n"
+                f"<message-id>{message.message_id}</message-id>\n"
+                f"<answered-at>{message.timestamp}</answered-at>\n"
+                f"<read-at>{Clock.now()}</read-at>\n"
+                f"<selected-options>\n{options}</selected-options>\n"
+                "</choice-answer>"
+            )
+        elif isinstance(message, Message):
             files = "".join(
                 f"<attachment>{ATTACHMENT_DIR}/{file.id}/{file.name}</attachment>\n" for file in message.attachments
             )
@@ -32,6 +49,8 @@ class ContextRenderer:
                 f"{attachments}</message-info>\n"
                 f"{message.content}"
             )
+
+        raise TypeError(f'Cannot render a chat element of type "{message.type}".')
 
     @staticmethod
     def render_compression_summary(summary: str) -> str:
