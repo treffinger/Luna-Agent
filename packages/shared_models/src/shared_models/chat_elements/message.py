@@ -5,6 +5,7 @@ from pydantic import Field
 
 from .attachment import Attachment
 from .chat_element import ChatElement
+from .choice import Choice
 
 
 class Message(ChatElement[Literal["message"]]):
@@ -13,3 +14,4 @@ class Message(ChatElement[Literal["message"]]):
     timestamp: str = ""
     content: str
     attachments: list[Attachment] = []
+    choice: Choice | None = None
