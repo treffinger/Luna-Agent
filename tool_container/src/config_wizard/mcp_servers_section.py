@@ -73,7 +73,7 @@ class McpServersSection:
     def _ask_name(self, label: str, taken: set[str]) -> str:
         while True:
             name = Prompt.ask(
-                f"{label} What should the server be called? (letters, digits, - and _)", console=self._console
+                f"{label} What should the server be called? (up to 16 letters, digits, - and _)", console=self._console
             )
             try:
                 NAME.validate_python(name)

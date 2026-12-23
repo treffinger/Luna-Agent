@@ -19,7 +19,7 @@ agent:
   # compression-threshold: 150000
 
   # Optional: additional MCP servers (streamable HTTP) whose tools the agents can use.
-  # Every server needs a unique name (letters, digits, "-" and "_"), its URL and "auth": none, bearer or oauth.
+  # Every server needs a unique name (up to 16 letters, digits, "-" and "_"), its URL and "auth": none, bearer or oauth.
   # mcp-servers:
   #   - name: open
   #     url: https://mcp.example.com/mcp
