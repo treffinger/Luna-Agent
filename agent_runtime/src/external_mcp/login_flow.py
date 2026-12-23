@@ -20,7 +20,7 @@ from shared_models.config import OAuthMcpServerConfig
 from shared_models.mcp import McpLoginCallback
 
 from .error_description import describe_error
-from .login_adjustments import apply_client_authentication, apply_configured_scopes
+from .login_adjustments import apply_authorization_params, apply_client_authentication, apply_configured_scopes
 from .login_challenge_transport import LoginChallengeTransport
 from .memory_token_storage import MemoryTokenStorage
 from .root_issuer_transport import RootIssuerTransport
@@ -128,6 +128,7 @@ class LoginFlow:
     async def _show_authorization_url(self, context: OAuthContext, url: str) -> None:
         apply_client_authentication(self._server, context)
         url = apply_configured_scopes(self._server, context, url)
+        url = apply_authorization_params(self._server, url)
         self._state = parse_qs(urlparse(url).query)["state"][0]
         self.authorization_url = url
         self._on_authorization_url()

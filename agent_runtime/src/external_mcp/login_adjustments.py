@@ -24,6 +24,16 @@ def apply_configured_scopes(server: OAuthMcpServerConfig, context: OAuthContext,
     return urlunparse(url._replace(query=urlencode(query)))
 
 
+def apply_authorization_params(server: OAuthMcpServerConfig, authorization_url: str) -> str:
+    if not server.authorization_params:
+        return authorization_url
+
+    url = urlparse(authorization_url)
+    query = dict(parse_qsl(url.query))
+    query.update(server.authorization_params)
+    return urlunparse(url._replace(query=urlencode(query)))
+
+
 def apply_client_authentication(server: OAuthMcpServerConfig, context: OAuthContext) -> None:
     client_info = context.client_info
     if not server.client_id or not client_info:

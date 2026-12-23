@@ -41,6 +41,10 @@ agent:
   #     client-secret: ""
   #     # Optional: list of scopes. Without it, the scopes of the server are requested.
   #     scopes: [read, write]
+  #     # Optional: additional parameters of the login URL. Google, for example, only issues a refresh token with these two; without one the login expires after about an hour.
+  #     authorization-params:
+  #       access_type: offline
+  #       prompt: consent
 
 app:
   # Language of the web interface: de or en

@@ -6,7 +6,7 @@ from rich.console import Console
 from rich.markup import escape
 from rich.prompt import Confirm, Prompt
 
-from config_wizard.converters import split_commas
+from config_wizard.converters import split_commas, split_pairs
 from config_wizard.question import Question
 from config_wizard.section_form import SectionForm
 from shared_models.config import BearerMcpServerConfig, McpServerConfig, NoAuthMcpServerConfig, OAuthMcpServerConfig
@@ -32,6 +32,11 @@ AUTH_QUESTIONS: dict[str, list[Question]] = {
             "scopes",
             "Which scopes should be requested, separated by commas? (leave empty for the scopes of the server)",
             convert=split_commas,
+        ),
+        Question(
+            "authorization-params",
+            "Which additional parameters should the login URL get, as key=value separated by commas? (optional)",
+            convert=split_pairs,
         ),
     ],
 }
