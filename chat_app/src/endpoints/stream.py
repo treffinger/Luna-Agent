@@ -3,12 +3,12 @@ from queue import Empty
 from flask import Response, request, stream_with_context
 from flask.views import MethodView
 
-from chat_history import ChatLog
+from chat_history import ChatLog, LoggedElement
 from models import IncomingElement
 from stream_hub import hub
 
 
-def _event(seq: int | None, element: IncomingElement) -> str:
+def _event(seq: int | None, element: IncomingElement | LoggedElement) -> str:
     prefix = "" if seq is None else f"id: {seq}\n"
     return f"{prefix}data: {element.model_dump_json()}\n\n"
 

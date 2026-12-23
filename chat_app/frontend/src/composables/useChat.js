@@ -17,7 +17,7 @@ export function useChat() {
   let activityTimeout;
   let callTimeout;
 
-  function addMessage({ id, role, content, timestamp, attachments }, fresh) {
+  function addMessage({ id, role, content, timestamp, attachments, choice = null }, fresh) {
     if (messages.some((message) => message.id === id)) return;
     messages.push({
       id,
@@ -26,6 +26,8 @@ export function useChat() {
       time: timeOf(timestamp),
       day: timestamp.slice(0, 10),
       attachments,
+      choice,
+      answer: null,
       reactions: "",
       read: earlyReads.has(id),
       fresh,
@@ -34,6 +36,11 @@ export function useChat() {
 
   function findMessage(id) {
     return messages.find((message) => message.id === id);
+  }
+
+  function markAnswered({ id, selected, timestamp }) {
+    const message = findMessage(id);
+    if (message) message.answer = { selected, time: timestamp ? timeOf(timestamp) : null };
   }
 
   function updateStatus(action) {
@@ -61,6 +68,7 @@ export function useChat() {
       const message = findMessage(message_id);
       if (message) message.reactions += EMOJIS[emoji] ?? emoji;
     },
+    choice_answer: ({ message_id, selected, timestamp }) => markAnswered({ id: message_id, selected, timestamp }),
     read: ({ message_id }) => {
       earlyReads.add(message_id);
       const message = findMessage(message_id);
@@ -85,5 +93,6 @@ export function useChat() {
     busySubagents,
     isCallActive,
     addUserMessage: (sent) => addMessage({ ...sent, role: "user" }, true),
+    markAnswered,
   };
 }

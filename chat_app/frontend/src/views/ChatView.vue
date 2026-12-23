@@ -15,7 +15,16 @@ import { usePresence } from "../composables/usePresence.js";
 import { useSession } from "../composables/useSession.js";
 
 const { logout } = useSession();
-const { handlers: chatHandlers, messages, status, activeTasks, busySubagents, isCallActive, addUserMessage } = useChat();
+const {
+  handlers: chatHandlers,
+  messages,
+  status,
+  activeTasks,
+  busySubagents,
+  isCallActive,
+  addUserMessage,
+  markAnswered,
+} = useChat();
 const { handlers: mcpHandlers } = useMcpServers();
 useEventStream({ ...chatHandlers, ...mcpHandlers });
 const mood = useAvatarMood({ messages, status, busySubagents, isCallActive });
@@ -40,7 +49,7 @@ onBeforeUnmount(() => composerObserver.disconnect());
       <PixelBackground class="mask-behind-chat size-full" />
     </div>
     <ChatHeader :active-tasks="activeTasks" :mood="mood" @open-settings="settingsOpen = true" />
-    <MessageList :messages="messages" :status="status" />
+    <MessageList :messages="messages" :status="status" @answered="markAnswered" />
     <Composer ref="composer" @sent="addUserMessage" />
     <SettingsPanel v-if="settingsOpen" @close="settingsOpen = false" @logout="logout" />
   </main>

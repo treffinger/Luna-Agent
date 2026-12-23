@@ -9,6 +9,7 @@ from chat_history import ChatLog
 from clock import Clock
 from config import ConfigLoader
 from endpoints import (
+    ChoiceAnswerView,
     FilesView,
     HistoryView,
     IndexView,
@@ -75,6 +76,7 @@ app.add_url_rule("/api/login", view_func=LoginView.as_view("login", Authenticato
 app.add_url_rule("/api/logout", view_func=LogoutView.as_view("logout", subscriptions))
 app.add_url_rule("/api/history", view_func=HistoryView.as_view("history", chat_log))
 app.add_url_rule("/messages", view_func=MessagesView.as_view("messages", chat_log))
+app.add_url_rule("/api/messages/<message_id>/answer", view_func=ChoiceAnswerView.as_view("choice_answer", chat_log))
 app.add_url_rule("/stream", view_func=StreamView.as_view("stream", chat_log))
 app.add_url_rule("/files/<uuid:file_id>/<name>", view_func=FilesView.as_view("files"))
 app.add_url_rule("/api/mcp/<name>/login", view_func=McpLoginView.as_view("mcp_login", runtime))

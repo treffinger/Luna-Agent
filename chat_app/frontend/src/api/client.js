@@ -47,6 +47,9 @@ export const deleteJson = (url, body) =>
     body: JSON.stringify(body),
   });
 
+export const answerChoice = (messageId, selected) =>
+  postJson(`/api/messages/${encodeURIComponent(messageId)}/answer`, { selected });
+
 export function sendMessage(content, files) {
   const body = new FormData();
   body.append("content", content);

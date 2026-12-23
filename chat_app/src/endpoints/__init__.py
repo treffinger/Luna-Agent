@@ -1,3 +1,4 @@
+from .choice_answer import ChoiceAnswerView
 from .files import FilesView
 from .history import HistoryView
 from .index import IndexView
@@ -16,6 +17,7 @@ from .session import SessionView
 from .stream import StreamView
 
 __all__ = [
+    "ChoiceAnswerView",
     "FilesView",
     "HistoryView",
     "IndexView",

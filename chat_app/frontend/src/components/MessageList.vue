@@ -12,6 +12,8 @@ const props = defineProps({
   status: { type: String, default: null },
 });
 
+const emit = defineEmits(["answered"]);
+
 const scroller = useTemplateRef("scroller");
 const content = useTemplateRef("content");
 let atEnd = true;
@@ -54,7 +56,7 @@ watch([() => props.messages.length, reactedCount], scrollToEnd, { flush: "post" 
       class="mx-auto flex min-h-full max-w-3xl flex-col justify-end gap-2 px-3.5 pt-39 pb-[calc(var(--composer-height)+0.5rem)] md:px-6 md:pt-61 roomy:pt-69">
       <template v-for="item in items" :key="item.key">
         <DaySeparator v-if="item.day" :day="item.day" />
-        <MessageBubble v-else :message="item.message" />
+        <MessageBubble v-else :message="item.message" @answered="emit('answered', $event)" />
       </template>
       <StatusLine :action="status" />
     </div>

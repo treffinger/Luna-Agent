@@ -1,4 +1,4 @@
-from shared_models.chat_elements import Message
+from shared_models.chat_elements import ChoiceAnswer, Message
 
 from .logged_element import LoggedElement
 
@@ -8,7 +8,9 @@ class LogIndex:
         self.offsets: list[int] = []
         self.message_seqs: list[int] = []
         self.message_ids: list[str] = []
+        self.seq_by_message_id: dict[str, int] = {}
         self.children: dict[str, list[int]] = {}
+        self.answered_message_ids: set[str] = set()
 
     @property
     def last_seq(self) -> int:
@@ -20,6 +22,9 @@ class LogIndex:
         if isinstance(element, Message):
             self.message_seqs.append(seq)
             self.message_ids.append(element.id)
+            self.seq_by_message_id[element.id] = seq
         elif element is not None:
             self.children.setdefault(element.message_id, []).append(seq)
+            if isinstance(element, ChoiceAnswer):
+                self.answered_message_ids.add(element.message_id)
         return seq

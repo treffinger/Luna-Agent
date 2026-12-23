@@ -2,12 +2,14 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import ChoicePrompt from "./ChoicePrompt.vue";
 import FileLabel from "./FileLabel.vue";
 import checkDelivered from "../assets/check-delivered.svg";
 import checkRead from "../assets/check-read.svg";
 import { renderMarkdown } from "../lib/markdown.js";
 
 const props = defineProps({ message: { type: Object, required: true } });
+const emit = defineEmits(["answered"]);
 const { t } = useI18n();
 
 const STYLES = {
@@ -44,6 +46,7 @@ const receipt = computed(() =>
     <span v-if="isUser" class="whitespace-pre-wrap">{{ message.content }}</span>
     <div v-else class="markdown" v-html="html" />
     <time class="ml-2 inline-block text-[0.7rem]" :class="style.time">{{ message.time }}</time>
+    <ChoicePrompt v-if="message.choice" :message="message" @answered="emit('answered', $event)" />
     <img v-if="isUser" :src="receipt.icon" :alt="receipt.label" :title="receipt.label"
       class="ml-1 inline-block h-3.5 w-auto align-[-2px]">
     <span v-if="message.reactions"

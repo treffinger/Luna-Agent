@@ -60,6 +60,14 @@
       }
     }
   },
+  "choice": {
+    "send": "Send answer",
+    "nothingSelected": "Nothing selected yet",
+    "selected": "{n} selected",
+    "answeredAt": "Answered at {time}",
+    "alreadyAnswered": "Already answered",
+    "failed": "Sending failed. Please try again."
+  },
   "receipt": {
     "delivered": "Delivered",
     "read": "Read"

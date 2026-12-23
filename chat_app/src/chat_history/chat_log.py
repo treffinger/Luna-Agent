@@ -6,6 +6,8 @@ from threading import Lock
 
 from pydantic import ValidationError
 
+from shared_models.chat_elements import Message
+
 from .history_item import HistoryItem, Role
 from .history_page import HistoryPage
 from .log_index import LogIndex
@@ -56,6 +58,20 @@ class ChatLog:
             offsets = [index.offsets[seq - 1] for seq in seqs]
             last_seq = index.last_seq
         return HistoryPage(items=self._read(seqs, offsets), has_more=start > 0, last_seq=last_seq)
+
+    def find_message(self, message_id: str) -> Message | None:
+        with self._lock:
+            seq = self._index.seq_by_message_id.get(message_id)
+            if seq is None:
+                return None
+            offset = self._index.offsets[seq - 1]
+        items = self._read([seq], [offset])
+        element = items[0].element if items else None
+        return element if isinstance(element, Message) else None
+
+    def is_answered(self, message_id: str) -> bool:
+        with self._lock:
+            return message_id in self._index.answered_message_ids
 
     def read_after(self, seq: int) -> list[HistoryItem]:
         with self._lock:

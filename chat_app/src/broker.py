@@ -10,7 +10,7 @@ from pydantic import Field, TypeAdapter
 
 from clock import Clock
 from models import IncomingElement
-from shared_models.chat_elements import Message
+from shared_models.chat_elements import ChoiceAnswer, Message
 
 OUTGOING_QUEUE = "00000000-0000-0000-0000-000000000000"
 INCOMING_QUEUE = "11111111-1111-1111-1111-111111111111"
@@ -23,9 +23,9 @@ INCOMING_ADAPTER = TypeAdapter(Annotated[IncomingElement, Field(discriminator="t
 logger = logging.getLogger(__name__)
 
 
-def publish(message: Message) -> None:
-    message.timestamp = Clock.now()
-    _send(OUTGOING_QUEUE, message.model_dump_json())
+def publish(element: Message | ChoiceAnswer) -> None:
+    element.timestamp = Clock.now()
+    _send(OUTGOING_QUEUE, element.model_dump_json())
 
 
 def _send(queue: str, body: str) -> None:
