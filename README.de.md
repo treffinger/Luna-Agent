@@ -31,10 +31,13 @@ Dateianhänge und die Daten für Push-Benachrichtigungen liegen dagegen in Docke
 
 Zum Starten benötigst du Docker oder Podman mit Compose.
 
-1. Kopiere `config.example.yml` nach `config.yml` und fülle die Datei aus.
+1. Erstelle die `config.yml`.
+   Kopiere dazu `config.example.yml` nach `config.yml` und fülle die Datei aus.
    In der Datei stehen bereits einige Anmerkungen und Beispiele zur Konfiguration.
+   Alternativ kannst du sie mit dem [Config-Generator](#config-generator) schrittweise interaktiv erstellen.
 2. Lege ein TLS-Zertifikat für die Web-Oberfläche ab, siehe [Zertifikat erstellen](#zertifikat-erstellen).
 3. Setze ein Passwort für die Web-Oberfläche, siehe [Passwort setzen](#passwort-setzen).
+   Das ist nicht nötig, wenn du den Config-Generator verwendet hast.
 4. Baue und starte den Agenten:
 
    ```bash
@@ -44,6 +47,29 @@ Zum Starten benötigst du Docker oder Podman mit Compose.
 5. Öffne `https://localhost:8443` im Browser.
 
 Wenn du Podman verwendest, ersetze in den Befehlen `docker` durch `podman`.
+
+## Config-Generator
+
+Statt die `config.yml` von Hand auszufüllen, kannst du sie dir schrittweise erstellen lassen.
+Führe dazu folgenden Befehl aus:
+
+```bash
+docker compose run --rm tools
+```
+
+Wähle im Menü `Generate config`.
+Das Tool fragt der Reihe nach:
+
+1. das Sprachmodell (Modell, Reasoning-Aufwand, API-Key) und auf Wunsch MCP-Server,
+2. die Web-Oberfläche (Passwort, Sprache, auf Wunsch Push-Benachrichtigungen),
+3. die Zeitzone,
+4. auf Wunsch die Telefonie.
+
+Passwörter und Schlüssel werden beim Tippen nicht angezeigt.
+
+Am Ende gibt das Tool die fertige Konfiguration am Bildschirm aus.
+Speichere sie als `config.yml` im Projektverzeichnis.
+Sie enthält Zugangsdaten, daher solltest du danach den Verlauf deines Terminals leeren.
 
 ## Zertifikat erstellen
 
@@ -114,6 +140,10 @@ Dafür brauchst du zusätzlich einen OpenAI-API-Key, einen API-Key für das Dele
 ### Wie starte ich das Projekt?
 
 Siehe Abschnitt [Installation](#installation).
+
+### Wie erstelle ich die config.yml?
+
+Siehe Abschnitt [Config-Generator](#config-generator).
 
 ### Wie erstelle ich das Zertifikat?
 

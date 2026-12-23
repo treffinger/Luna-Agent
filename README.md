@@ -31,10 +31,13 @@ File attachments and the data for push notifications, however, are kept in Docke
 
 To start the project, you need Docker or Podman with Compose.
 
-1. Copy `config.example.yml` to `config.yml` and fill in the file.
+1. Create the `config.yml`.
+   To do so, copy `config.example.yml` to `config.yml` and fill in the file.
    The file already contains some notes and examples on the configuration.
+   Alternatively, you can create it step by step and interactively with the [config generator](#config-generator).
 2. Provide a TLS certificate for the web interface, see [Creating a certificate](#creating-a-certificate).
 3. Set a password for the web interface, see [Setting a password](#setting-a-password).
+   This is not necessary if you used the config generator.
 4. Build and start the agent:
 
    ```bash
@@ -44,6 +47,29 @@ To start the project, you need Docker or Podman with Compose.
 5. Open `https://localhost:8443` in your browser.
 
 If you use Podman, replace `docker` with `podman` in the commands.
+
+## Config generator
+
+Instead of filling in the `config.yml` by hand, you can have it created step by step.
+To do so, run the following command:
+
+```bash
+docker compose run --rm tools
+```
+
+Select `Generate config` in the menu.
+The tool asks, in order, for:
+
+1. the language model (model, reasoning effort, API key) and, if you want, MCP servers,
+2. the web interface (password, language, and push notifications if you want them),
+3. the time zone,
+4. phone calls, if you want them.
+
+Passwords and keys are not shown while you type.
+
+At the end, the tool prints the finished configuration on the screen.
+Save it as `config.yml` in the project directory.
+It contains credentials, so you should clear the history of your terminal afterwards.
 
 ## Creating a certificate
 
@@ -114,6 +140,10 @@ For it, you additionally need an OpenAI API key, an API key for the delegation m
 ### How do I start the project?
 
 See the section [Installation](#installation).
+
+### How do I create the config.yml?
+
+See the section [Config generator](#config-generator).
 
 ### How do I create the certificate?
 
