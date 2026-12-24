@@ -4,7 +4,8 @@ from litellm.types.utils import ChatCompletionMessageToolCall
 from pydantic import BaseModel
 
 from clock import Clock
-from models import AgentMessage, Skill, TextContent, ToolResult, TriggerEvent, UserMessage
+from models import AgentMessage, Skill, TextContent, ToolResult, UserMessage
+from models.events import Heartbeat, SubagentSummary, TriggerEvent
 from models.memory import MemoryFile
 from shared_models.chat_elements import ChatElement, ChoiceAnswer, Message
 
@@ -15,15 +16,20 @@ MAX_TOOL_RESULT_CHARS = 20_000
 class ContextRenderer:
     @staticmethod
     def render_user_message(message: ChatElement | TriggerEvent) -> str:
-        if isinstance(message, TriggerEvent):
-            # fmt: off
+        if isinstance(message, Heartbeat):
+            subagents = "".join(ContextRenderer._render_subagent_summary(subagent) for subagent in message.subagents)
+            servers = "".join(f"<server>{escape(name)}</server>\n" for name in message.connected_mcp_servers)
             return (
                 "<event>\n"
-                f"<type>{message.type}</type>\n"
+                "<type>heartbeat</type>\n"
                 f"<timestamp>{message.timestamp}</timestamp>\n"
+                f"<subagents>\n{subagents}</subagents>\n"
+                f"<connected-mcp-servers>\n{servers}</connected-mcp-servers>\n"
+                f"<instructions>\n{message.instructions}\n</instructions>\n"
                 "</event>"
             )
-            # fmt: on
+        elif isinstance(message, TriggerEvent):
+            return ContextRenderer.render_shortened_event(message)
         elif isinstance(message, ChoiceAnswer):
             options = "".join(f"<option>{option}</option>\n" for option in message.selected)
             return (
@@ -51,6 +57,28 @@ class ContextRenderer:
             )
 
         raise TypeError(f'Cannot render a chat element of type "{message.type}".')
+
+    @staticmethod
+    def render_shortened_event(event: TriggerEvent) -> str:
+        # fmt: off
+        return (
+            "<event>\n"
+            f"<type>{event.type}</type>\n"
+            f"<timestamp>{event.timestamp}</timestamp>\n"
+            "</event>"
+        )
+        # fmt: on
+
+    @staticmethod
+    def _render_subagent_summary(subagent: SubagentSummary) -> str:
+        cron = f"<cron>{escape(subagent.cron)}</cron>\n" if subagent.cron else ""
+        time = f"<time>{escape(subagent.time)}</time>\n" if subagent.time else ""
+        return (
+            "<subagent>\n"
+            f"<agent-id>{subagent.agent_id}</agent-id>\n"
+            f"<description>{escape(subagent.description)}</description>\n"
+            f"{cron}{time}</subagent>\n"
+        )
 
     @staticmethod
     def render_compression_summary(summary: str) -> str:

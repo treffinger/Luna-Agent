@@ -1,0 +1,9 @@
+This heartbeat is your opportunity to be proactive.
+Go through these questions:
+- Is there something to follow up on, such as open results or stuck tasks?
+- Compare the connected MCP servers with your subagents: is a regular check that would help the user, for example of their emails, not yet set up as a subagent with a schedule? If so, read the skill `regular-checks` and set it up now.
+- Is something coming up that you can prepare now?
+- Is there something the user should know now?
+
+Being proactive does not mean that you have to find something to do every time.
+If there's nothing useful to do, or nothing the user needs to know, simply end your turn with `NO_REPLY`.

@@ -10,7 +10,9 @@ from context_renderer import ContextRenderer
 from external_mcp import AgentMcpTools
 from logger import logger
 from message_broker import MessageBroker
-from models import ToolResult, TriggerEvent, UserMessage
+from models import ToolResult, UserMessage
+from models.events import Heartbeat, TriggerEvent
+from models.history import Expiry
 from models.language_model import Completion
 from shared_models.agent_activity import Action
 from shared_models.chat_elements import ChatElement, Message, ReadReceipt
@@ -136,8 +138,16 @@ class Agent:
 
     def _add_new_messages(self, messages: list[ChatElement | TriggerEvent]) -> None:
         for message in messages:
+            if isinstance(message, Heartbeat):
+                self._history.append(
+                    UserMessage(content=ContextRenderer.render_user_message(message)),
+                    Expiry(group="heartbeat", keep=1, shortened=ContextRenderer.render_shortened_event(message)),
+                )
+                continue
+
             if not isinstance(message, TriggerEvent):
                 self._activity.report_actions()
+
             self._history.append(UserMessage(content=ContextRenderer.render_user_message(message)))
             self._send_read_receipt(message)
 

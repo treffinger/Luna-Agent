@@ -6,5 +6,4 @@ from .skill import Skill
 from .system_message import SystemMessage
 from .text_content import TextContent
 from .tool_result import ToolResult
-from .trigger_event import TriggerEvent
 from .user_message import UserMessage

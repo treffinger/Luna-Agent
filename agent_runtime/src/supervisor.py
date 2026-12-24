@@ -1,3 +1,4 @@
+from datetime import timedelta
 from pathlib import Path
 from threading import Thread
 from uuid import uuid4
@@ -9,13 +10,13 @@ from api import RuntimeApi
 from clock import Clock
 from context_renderer import ContextRenderer
 from external_mcp import McpServerRegistry, McpTokenStore, ToolPermissionStore
-from hooks import CronHook, TimeHook
+from hooks import CronHook, HeartbeatHook, TimeHook
 from loaders import ConfigLoader, SkillLoader
 from logger import logger
 from mcp_connection import McpSession
 from memory import MemoryStore, MemoryStoreError
 from message_broker import STATUS_QUEUE, CommunicationPolicy, MessageBroker
-from models import TriggerEvent
+from models.events import Heartbeat, SubagentEvent, SubagentSummary
 from models.subagent import Subagent
 from shared_models.agent_activity import Action
 from status_publisher import StatusPublisher
@@ -52,6 +53,8 @@ ARI_USER = "voice"
 ORCHESTRATOR_AGENT_ID = "00000000-0000-0000-0000-000000000000"
 USER_ID = "11111111-1111-1111-1111-111111111111"
 ACTIVE_WINDOW_SECONDS = 120
+HEARTBEAT_MIN_INTERVAL = timedelta(minutes=15)
+HEARTBEAT_MAX_INTERVAL = timedelta(minutes=20)
 
 
 class Supervisor:
@@ -150,8 +153,24 @@ class Supervisor:
         thread = Thread(target=agent.run)
         thread.start()
         self._agent_threads.append(thread)
-        cron = CronHook("*/15 * * * *")
-        cron.start(agent.add_event_to_queue)
+        heartbeat_instructions = self._load_prompt(["heartbeat_instructions"])
+        heartbeat = HeartbeatHook(HEARTBEAT_MIN_INTERVAL, HEARTBEAT_MAX_INTERVAL)
+        heartbeat.start(lambda: agent.add_event_to_queue(self._create_heartbeat(heartbeat_instructions)))
+
+    def _create_heartbeat(self, instructions: str) -> Heartbeat:
+        return Heartbeat(
+            instructions=instructions,
+            subagents=[
+                SubagentSummary(
+                    agent_id=subagent.agent_id,
+                    description=subagent.description,
+                    cron=subagent.cron,
+                    time=subagent.time,
+                )
+                for subagent in self.list_subagents()
+            ],
+            connected_mcp_servers=[state.name for state in self._mcp_servers.states() if state.status == "connected"],
+        )
 
     def invoke_subagent(self, task: str, description: str, cron: str | None, time: str | None) -> str:
         agent_id = str(uuid4())
@@ -196,7 +215,7 @@ class Supervisor:
             subagent.hook = TimeHook(time)
             subagent.hook.start(agent.add_event_to_queue)
         else:
-            agent.add_event_to_queue(TriggerEvent(type="start"))
+            agent.add_event_to_queue(SubagentEvent(type="start"))
 
         return agent_id
 
@@ -243,7 +262,7 @@ class Supervisor:
         for part in prompt_parts:
             with (path / f"{part}.txt").open() as file:
                 parts.append(file.read())
-        return "\n".join(parts)
+        return "\n".join(parts).strip()
 
     def _render_memory_overview(self) -> str:
         try:
