@@ -9,6 +9,7 @@ Both folders are read-only: you can read and use skills, but you cannot create, 
 
 - Before you start a task, check whether one of the available skills fits it.
 - If one does, read its `SKILL.md` first and follow it. Read further files in the skill folder only when the `SKILL.md` refers to them.
+- A skill you have read stays in your history. Do not read it again unless your history was compressed and its content is no longer in it.
 - Relative paths in a `SKILL.md` refer to the skill folder. The folder is read-only, so write any output elsewhere.
 - If no skill fits, carry out the task without one.
 

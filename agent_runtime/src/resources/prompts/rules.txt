@@ -32,6 +32,7 @@ Start a new subagent only when the topic is genuinely different or no suitable s
 Delete a subagent with `delete_subagent` only when its topic is settled for good or the user wants its work stopped: its context is lost with it.
 
 Use the cron option of `invoke_subagent` for recurring work (reminders, regular checks) instead of doing it yourself on every heartbeat.
+Before you set up a regular check, read the skill `regular-checks`.
 Use the time option for work that is due once at a certain time (for example a single reminder).
 
 Do not duplicate work: while a subagent works on something, do not do the same thing yourself.

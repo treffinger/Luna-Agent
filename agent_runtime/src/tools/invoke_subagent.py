@@ -22,7 +22,7 @@ class InvokeSubagentArgs(BaseModel):
     prompt: str = Field(description="The task of the subagent. It becomes part of its system prompt")
     cron_hook: str | None = Field(
         default=None,
-        description="Cron expression with 5 fields (minute hour day-of-month month day-of-week), e.g. '0 9 * * 1-5' for weekdays at 09:00. If set, the agent is invoked automatically on this schedule instead of immediately",
+        description="Cron expression with 5 fields (minute hour day-of-month month day-of-week). If set, the agent is invoked automatically on this schedule instead of immediately",
     )
     time_hook: str | None = Field(
         default=None,
