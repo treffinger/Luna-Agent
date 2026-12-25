@@ -4,7 +4,9 @@ from .logged_element import LoggedElement
 
 
 class LogIndex:
-    def __init__(self) -> None:
+    def __init__(self, user_id: str) -> None:
+        self._user_id = user_id
+        self.has_user_message = False
         self.offsets: list[int] = []
         self.message_seqs: list[int] = []
         self.message_ids: list[str] = []
@@ -23,6 +25,8 @@ class LogIndex:
             self.message_seqs.append(seq)
             self.message_ids.append(element.id)
             self.seq_by_message_id[element.id] = seq
+            if element.sender_id == self._user_id:
+                self.has_user_message = True
         elif element is not None:
             self.children.setdefault(element.message_id, []).append(seq)
             if isinstance(element, ChoiceAnswer):

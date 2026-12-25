@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 
 import { useSession } from "./useSession.js";
 import { getHistory } from "../api/client.js";
@@ -7,6 +7,7 @@ const RECONNECT_DELAY_MS = 3_000;
 
 export function useEventStream(handlers) {
   const session = useSession();
+  const hasUserMessage = ref(null);
 
   let source = null;
   let lastSeq = 0;
@@ -22,6 +23,7 @@ export function useEventStream(handlers) {
       const page = await getHistory();
       for (const { role, element } of page.items) handle(element, { role, fresh: false });
       lastSeq = page.last_seq;
+      hasUserMessage.value = page.has_user_message;
     } catch (error) {
       console.error(error);
     }
@@ -59,4 +61,6 @@ export function useEventStream(handlers) {
     clearTimeout(reconnectTimeout);
     source?.close();
   });
+
+  return { hasUserMessage };
 }

@@ -60,6 +60,31 @@
       }
     }
   },
+  "suggestions": {
+    "label": "Vorschläge für den Einstieg",
+    "items": {
+      "document": {
+        "title": "Dokument prüfen lassen",
+        "description": "Fehler finden und als PDF zurückbekommen",
+        "prompt": "Ich möchte ein Dokument prüfen lassen. Bitte mich, es hochzuladen, und frag mich, worauf du achten sollst. Korrigiere Fehler und Unklarheiten, schick mir die überarbeitete Fassung als PDF und liste kurz auf, was du geändert hast."
+      },
+      "mealPlan": {
+        "title": "Woche vorkochen",
+        "description": "Essensplan mit Einkaufsliste als PDF",
+        "prompt": "Erstell mir einen Essensplan für nächste Woche mit Einkaufsliste als PDF. Frag mich vorher, was ich nicht esse, und merk dir die Antwort für das nächste Mal."
+      },
+      "concert": {
+        "title": "Konzert nicht verpassen",
+        "description": "Bescheid bekommen, sobald es Tickets gibt",
+        "prompt": "Ich möchte Tickets für ein Konzert nicht verpassen. Frag mich nach Künstler und Stadt und prüfe dann jeden Tag, ob es Termine oder Tickets gibt. Schreib mir, sobald sich etwas tut, mit Link. Kauf nichts selbst."
+      },
+      "price": {
+        "title": "Preis im Blick",
+        "description": "Bescheid bekommen, wenn er sich ändert",
+        "prompt": "Ich möchte den Preis eines Produkts beobachten. Frag mich nach dem Link, nenn mir den aktuellen Preis und prüfe ihn dann jeden Morgen um 8 Uhr. Schreib mir, wenn er sich ändert."
+      }
+    }
+  },
   "choice": {
     "send": "Antwort senden",
     "nothingSelected": "Noch nichts ausgewählt",

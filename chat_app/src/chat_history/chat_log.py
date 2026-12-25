@@ -21,7 +21,7 @@ class ChatLog:
         self._path = Path("/history/chat.jsonl")
         self._user_id = user_id
         self._lock = Lock()
-        self._index = LogIndex()
+        self._index = LogIndex(user_id)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._path.touch()
         self._size = self._load()
@@ -57,7 +57,13 @@ class ChatLog:
             seqs.sort()
             offsets = [index.offsets[seq - 1] for seq in seqs]
             last_seq = index.last_seq
-        return HistoryPage(items=self._read(seqs, offsets), has_more=start > 0, last_seq=last_seq)
+            has_user_message = index.has_user_message
+        return HistoryPage(
+            items=self._read(seqs, offsets),
+            has_more=start > 0,
+            last_seq=last_seq,
+            has_user_message=has_user_message,
+        )
 
     def find_message(self, message_id: str) -> Message | None:
         with self._lock:

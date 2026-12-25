@@ -1,11 +1,12 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 
 import ChatHeader from "../components/ChatHeader.vue";
 import Composer from "../components/Composer.vue";
 import MessageList from "../components/MessageList.vue";
 import PixelBackground from "../components/PixelBackground.vue";
 import SettingsPanel from "../components/SettingsPanel.vue";
+import StartSuggestions from "../components/StartSuggestions.vue";
 import { useAvatarMood } from "../composables/useAvatarMood.js";
 import { useChat } from "../composables/useChat.js";
 import { useEventStream } from "../composables/useEventStream.js";
@@ -26,7 +27,10 @@ const {
   markAnswered,
 } = useChat();
 const { handlers: mcpHandlers } = useMcpServers();
-useEventStream({ ...chatHandlers, ...mcpHandlers });
+const { hasUserMessage } = useEventStream({ ...chatHandlers, ...mcpHandlers });
+const showSuggestions = computed(
+  () => hasUserMessage.value === false && !messages.some((message) => message.role === "user"),
+);
 const mood = useAvatarMood({ messages, status, busySubagents, isCallActive });
 const { refresh: refreshNotifications } = useNotifications();
 const settingsOpen = ref(false);
@@ -49,7 +53,9 @@ onBeforeUnmount(() => composerObserver.disconnect());
       <PixelBackground class="mask-behind-chat size-full" />
     </div>
     <ChatHeader :active-tasks="activeTasks" :mood="mood" @open-settings="settingsOpen = true" />
-    <MessageList :messages="messages" :status="status" @answered="markAnswered" />
+    <MessageList :messages="messages" :status="status" @answered="markAnswered">
+      <StartSuggestions v-if="showSuggestions" @sent="addUserMessage" />
+    </MessageList>
     <Composer ref="composer" @sent="addUserMessage" />
     <SettingsPanel v-if="settingsOpen" @close="settingsOpen = false" @logout="logout" />
   </main>

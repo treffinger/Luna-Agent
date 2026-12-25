@@ -60,6 +60,31 @@
       }
     }
   },
+  "suggestions": {
+    "label": "Suggestions to get started",
+    "items": {
+      "document": {
+        "title": "Get a document checked",
+        "description": "Fix mistakes and get it back as a PDF",
+        "prompt": "I'd like you to check a document. Ask me to upload it and what you should look out for. Fix mistakes and unclear passages, send me the revised version as a PDF and briefly list what you changed."
+      },
+      "mealPlan": {
+        "title": "Plan your meals",
+        "description": "Weekly plan and shopping list as a PDF",
+        "prompt": "Create a meal plan for next week with a shopping list as a PDF. First ask me what I don't eat, and remember my answer for next time."
+      },
+      "concert": {
+        "title": "Don't miss the concert",
+        "description": "Hear from me when tickets show up",
+        "prompt": "I don't want to miss out on concert tickets. Ask me for the artist and city, then check every day for dates or tickets. Message me as soon as there's news, with a link. Don't buy anything yourself."
+      },
+      "price": {
+        "title": "Watch a price",
+        "description": "Daily checks, and a message when it changes",
+        "prompt": "I'd like to track the price of a product. Ask me for the link, tell me the current price, then check it every morning at 8. Message me when it changes."
+      }
+    }
+  },
   "choice": {
     "send": "Send answer",
     "nothingSelected": "Nothing selected yet",

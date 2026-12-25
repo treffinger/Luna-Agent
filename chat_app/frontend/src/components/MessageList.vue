@@ -58,6 +58,7 @@ watch([() => props.messages.length, reactedCount], scrollToEnd, { flush: "post" 
         <DaySeparator v-if="item.day" :day="item.day" />
         <MessageBubble v-else :message="item.message" @answered="emit('answered', $event)" />
       </template>
+      <slot />
       <StatusLine :action="status" />
     </div>
   </div>
