@@ -1,15 +1,15 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import ConfigDict, Field
 
 from agent import Agent
 from hooks.base_hook import BaseHook
+from persistence import AgentStore
+
+from .definitions import SubagentDefinition
 
 
-class Subagent(BaseModel):
+class Subagent(SubagentDefinition):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    agent_id: str
-    description: str
-    agent: Agent
-    cron: str | None = None
-    time: str | None = None
-    hook: BaseHook | None = None
+    agent: Agent = Field(exclude=True)
+    store: AgentStore = Field(exclude=True)
+    hook: BaseHook | None = Field(default=None, exclude=True)

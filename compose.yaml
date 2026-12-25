@@ -41,6 +41,7 @@ services:
       - ./skills:/mnt/builtin-skills:ro,z
       - ${DATA_DIR:-./data}/skills:/mnt/skills:ro,z
       - ${DATA_DIR:-./data}/memories:/mnt/memories:z
+      - ${DATA_DIR:-./data}/agents:/mnt/agents:z
       - mcp-auth:/mnt/mcp-auth
       - mcp-permissions:/mnt/mcp-permissions
     networks:

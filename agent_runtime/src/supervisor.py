@@ -16,8 +16,10 @@ from logger import logger
 from mcp_connection import McpSession
 from memory import MemoryStore, MemoryStoreError
 from message_broker import STATUS_QUEUE, CommunicationPolicy, MessageBroker
-from models.events import Heartbeat, SubagentEvent, SubagentSummary
+from models.definitions import SubagentDefinition
+from models.events import Heartbeat, Restart, SubagentEvent, SubagentSummary
 from models.subagent import Subagent
+from persistence import AgentRepository
 from shared_models.agent_activity import Action
 from status_publisher import StatusPublisher
 from tools import (
@@ -65,6 +67,7 @@ class Supervisor:
         self._message_broker = MessageBroker(CommunicationPolicy(ORCHESTRATOR_AGENT_ID, {USER_ID, STATUS_QUEUE}))
         self._skill_loader = SkillLoader()
         self._memory_store = MemoryStore()
+        self._agent_repository = AgentRepository()
         self._workspace_client = WorkspaceClient(TERMINAL_WORKSPACE_API_URL)
         self._language_model = LanguageModel(self._config.agent)
         self._compressor = ContextCompressor(
@@ -90,8 +93,39 @@ class Supervisor:
             self._call_manager.start()
         self._mcp_servers.start()
         RuntimeApi(self._mcp_servers, self._config.app.runtime_api_token.get_secret_value()).start()
-        self._start_orchestrator_agent()
+        self._start_agents()
         self._status_publisher.start()
+
+    def _start_agents(self) -> None:
+        self._orchestrator = self._create_orchestrator()
+        self._subagents = {
+            definition.agent_id: self._create_subagent(definition)
+            for definition in self._agent_repository.load_subagents()
+        }
+        agents = [self._orchestrator, *(subagent.agent for subagent in self._subagents.values())]
+        restart_instructions = self._load_prompt(["restart_instructions"])
+
+        for agent in agents:
+            if agent.has_history:
+                agent.add_event_to_queue(Restart(instructions=restart_instructions))
+
+        for subagent in self._subagents.values():
+            self._start_hook(subagent)
+
+        self._start_heartbeat(self._orchestrator)
+
+        for agent in agents:
+            self._start_thread(agent)
+
+    def _start_thread(self, agent: Agent) -> None:
+        thread = Thread(target=agent.run)
+        thread.start()
+        self._agent_threads.append(thread)
+
+    def _start_heartbeat(self, orchestrator: Agent) -> None:
+        instructions = self._load_prompt(["heartbeat_instructions"])
+        heartbeat = HeartbeatHook(HEARTBEAT_MIN_INTERVAL, HEARTBEAT_MAX_INTERVAL)
+        heartbeat.start(lambda: orchestrator.add_event_to_queue(self._create_heartbeat(instructions)))
 
     def _create_call_manager(self) -> CallManager | None:
         if not self._config.phone:
@@ -117,14 +151,14 @@ class Supervisor:
             }
         )
 
-    def _start_orchestrator_agent(self) -> None:
+    def _create_orchestrator(self) -> Agent:
         prompt = self._load_prompt(
-            ["orchestrator", "messaging", "heartbeat", "rules", "memories", "skills_orchestrator"]
+            ["orchestrator", "messaging", "heartbeat", "restart", "rules", "memories", "skills_orchestrator"]
         ).format(
             skills=ContextRenderer.render_skills(self._skill_loader.load()),
             memories=self._render_memory_overview(),
         )
-        agent = Agent(
+        return Agent(
             id=ORCHESTRATOR_AGENT_ID,
             prompt=prompt,
             tools=[
@@ -145,17 +179,11 @@ class Supervisor:
             message_broker=self._message_broker,
             language_model=self._language_model,
             compressor=self._compressor,
+            store=self._agent_repository.get_store(ORCHESTRATOR_AGENT_ID),
             user_id=USER_ID,
             on_activity_change=self._status_publisher.notify,
             external_tools=self._mcp_servers.create_agent_tools(),
         )
-        self._orchestrator = agent
-        thread = Thread(target=agent.run)
-        thread.start()
-        self._agent_threads.append(thread)
-        heartbeat_instructions = self._load_prompt(["heartbeat_instructions"])
-        heartbeat = HeartbeatHook(HEARTBEAT_MIN_INTERVAL, HEARTBEAT_MAX_INTERVAL)
-        heartbeat.start(lambda: agent.add_event_to_queue(self._create_heartbeat(heartbeat_instructions)))
 
     def _create_heartbeat(self, instructions: str) -> Heartbeat:
         return Heartbeat(
@@ -173,9 +201,24 @@ class Supervisor:
         )
 
     def invoke_subagent(self, task: str, description: str, cron: str | None, time: str | None) -> str:
-        agent_id = str(uuid4())
+        subagent = self._create_subagent(
+            SubagentDefinition(agent_id=str(uuid4()), description=description, task=task, cron=cron, time=time)
+        )
+        subagent.store.save_definition(subagent)
+        self._subagents[subagent.agent_id] = subagent
+        if cron or time:
+            self._start_hook(subagent)
+        else:
+            subagent.agent.add_event_to_queue(SubagentEvent(type="start"))
+        self._start_thread(subagent.agent)
+
+        return subagent.agent_id
+
+    def _create_subagent(self, definition: SubagentDefinition) -> Subagent:
+        agent_id = definition.agent_id
+        store = self._agent_repository.get_store(agent_id)
         prompt = self._load_prompt(
-            ["subagent", "messaging", "reporting", "events", "memories", "skills_subagent"]
+            ["subagent", "messaging", "reporting", "events", "restart", "memories", "skills_subagent"]
         ).format(
             orchestrator_id=ORCHESTRATOR_AGENT_ID,
             skills=ContextRenderer.render_skills(self._skill_loader.load()),
@@ -183,7 +226,7 @@ class Supervisor:
         )
         agent = Agent(
             id=agent_id,
-            prompt=f"{prompt}\n# Task\n\n{task}",
+            prompt=f"{prompt}\n# Task\n\n{definition.task}",
             tools=[
                 SendMessage(self._message_broker, agent_id),
                 StartCall(self._call_manager, agent_id),
@@ -196,28 +239,31 @@ class Supervisor:
             message_broker=self._message_broker,
             language_model=self._language_model,
             compressor=self._compressor,
+            store=store,
             on_activity_change=self._status_publisher.notify,
             external_tools=self._mcp_servers.create_agent_tools(),
         )
-        thread = Thread(target=agent.run)
-        thread.start()
-        self._agent_threads.append(thread)
+        return Subagent(**definition.model_dump(), agent=agent, store=store)
 
-        subagent = Subagent(agent_id=agent_id, description=description, agent=agent)
-        self._subagents[agent_id] = subagent
-
-        if cron:
-            subagent.cron = cron
-            subagent.hook = CronHook(cron)
-            subagent.hook.start(agent.add_event_to_queue)
-        elif time:
-            subagent.time = time
-            subagent.hook = TimeHook(time)
-            subagent.hook.start(agent.add_event_to_queue)
+    def _start_hook(self, subagent: Subagent) -> None:
+        if subagent.cron:
+            subagent.hook = CronHook(subagent.cron)
+        elif subagent.time:
+            subagent.hook = TimeHook(subagent.time)
         else:
-            agent.add_event_to_queue(SubagentEvent(type="start"))
+            return
+        subagent.hook.start(lambda event: self._handle_hook_event(subagent, event))
 
-        return agent_id
+    def _handle_hook_event(self, subagent: Subagent, event: SubagentEvent) -> None:
+        subagent.agent.add_event_to_queue(event)
+        if event.type == "time":
+            self._clear_hook(subagent)
+
+    def _clear_hook(self, subagent: Subagent) -> None:
+        subagent.hook = None
+        subagent.cron = None
+        subagent.time = None
+        subagent.store.save_definition(subagent)
 
     def list_subagents(self) -> list[Subagent]:
         return list(self._subagents.values())
@@ -237,12 +283,11 @@ class Supervisor:
 
     def delete_hook(self, agent_id: str) -> bool:
         subagent = self._subagents.get(agent_id)
-        if subagent is None or subagent.hook is None:
+        hook = subagent.hook if subagent else None
+        if subagent is None or hook is None:
             return False
-        subagent.hook.stop()
-        subagent.hook = None
-        subagent.cron = None
-        subagent.time = None
+        hook.stop()
+        self._clear_hook(subagent)
         return True
 
     def delete_subagent(self, agent_id: str) -> bool:
@@ -250,9 +295,12 @@ class Supervisor:
         if subagent is None:
             return False
 
-        if subagent.hook:
-            subagent.hook.stop()
+        hook = subagent.hook
+        if hook:
+            hook.stop()
+
         subagent.agent.stop()
+        subagent.store.delete()
         self._status_publisher.notify()
         return True
 

@@ -5,7 +5,8 @@ from pydantic import BaseModel
 
 from clock import Clock
 from models import AgentMessage, Skill, TextContent, ToolResult, UserMessage
-from models.events import Heartbeat, SubagentSummary, TriggerEvent
+from models.events import Heartbeat, Restart, SubagentSummary, TriggerEvent
+from models.history import HistoryMessage
 from models.memory import MemoryFile
 from shared_models.chat_elements import ChatElement, ChoiceAnswer, Message
 
@@ -25,6 +26,14 @@ class ContextRenderer:
                 f"<timestamp>{message.timestamp}</timestamp>\n"
                 f"<subagents>\n{subagents}</subagents>\n"
                 f"<connected-mcp-servers>\n{servers}</connected-mcp-servers>\n"
+                f"<instructions>\n{message.instructions}\n</instructions>\n"
+                "</event>"
+            )
+        elif isinstance(message, Restart):
+            return (
+                "<event>\n"
+                "<type>restart</type>\n"
+                f"<timestamp>{message.timestamp}</timestamp>\n"
                 f"<instructions>\n{message.instructions}\n</instructions>\n"
                 "</event>"
             )
@@ -90,7 +99,7 @@ class ContextRenderer:
         )
 
     @staticmethod
-    def render_transcript(messages: list[BaseModel]) -> str:
+    def render_transcript(messages: list[HistoryMessage]) -> str:
         entries = "".join(ContextRenderer._render_transcript_entry(message) for message in messages)
         return f"<transcript>\n{entries}</transcript>"
 

@@ -11,9 +11,10 @@ from external_mcp import AgentMcpTools
 from logger import logger
 from message_broker import MessageBroker
 from models import ToolResult, UserMessage
-from models.events import Heartbeat, TriggerEvent
+from models.events import Heartbeat, Restart, TriggerEvent
 from models.history import Expiry
 from models.language_model import Completion
+from persistence import AgentStore
 from shared_models.agent_activity import Action
 from shared_models.chat_elements import ChatElement, Message, ReadReceipt
 from tool_action_mapper import ToolActionMapper
@@ -36,6 +37,7 @@ class Agent:
         message_broker: MessageBroker,
         language_model: LanguageModel,
         compressor: ContextCompressor,
+        store: AgentStore,
         user_id: str | None = None,
         on_activity_change: Callable[[], None] | None = None,
         external_tools: AgentMcpTools | None = None,
@@ -47,7 +49,8 @@ class Agent:
         self._language_model = language_model
         self._compressor = compressor
         self._activity = ActivityTracker(on_activity_change)
-        self._history = ContextHistory(prompt)
+        self._store = store
+        self._history = ContextHistory(prompt, store.load_context())
         self._toolbox = Toolbox(id, tools, external_tools)
         self._inbox: Queue[ChatElement | TriggerEvent] = Queue()
         self._stopped = Event()
@@ -64,6 +67,10 @@ class Agent:
     @property
     def seconds_idle(self) -> float | None:
         return self._activity.seconds_idle
+
+    @property
+    def has_history(self) -> bool:
+        return not self._history.is_empty
 
     def run(self) -> None:
         while True:
@@ -121,6 +128,7 @@ class Agent:
             self._history.context_tokens = completion.context_tokens
 
             if not response.tool_calls:
+                self._save_context()
                 self._deliver_final_response(response.content)
                 break
 
@@ -138,10 +146,10 @@ class Agent:
 
     def _add_new_messages(self, messages: list[ChatElement | TriggerEvent]) -> None:
         for message in messages:
-            if isinstance(message, Heartbeat):
+            if isinstance(message, Heartbeat | Restart):
                 self._history.append(
                     UserMessage(content=ContextRenderer.render_user_message(message)),
-                    Expiry(group="heartbeat", keep=1, shortened=ContextRenderer.render_shortened_event(message)),
+                    Expiry(group=message.type, keep=1, shortened=ContextRenderer.render_shortened_event(message)),
                 )
                 continue
 
@@ -149,7 +157,13 @@ class Agent:
                 self._activity.report_actions()
 
             self._history.append(UserMessage(content=ContextRenderer.render_user_message(message)))
+
+        self._save_context()
+        for message in messages:
             self._send_read_receipt(message)
+
+    def _save_context(self) -> None:
+        self._store.save_context(self._history.snapshot())
 
     def _send_read_receipt(self, message: ChatElement | TriggerEvent) -> None:
         if not isinstance(message, Message) or message.sender_id != self._user_id:

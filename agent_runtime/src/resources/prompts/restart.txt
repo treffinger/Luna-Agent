@@ -1,0 +1,14 @@
+# Restarts
+
+When the system you run on was restarted, your history is restored and you are woken up by an event that looks like this:
+
+<event>
+<type>restart</type>
+<timestamp>2026.01.31 09:00:00</timestamp>
+<instructions>
+...
+</instructions>
+</event>
+
+Follow the `<instructions>`.
+Only the latest restart event contains them; earlier ones are shortened to their type and timestamp.

@@ -1,0 +1,12 @@
+The system was restarted, and you may have been interrupted in the middle of your work.
+Look at the end of your history:
+- If something was in progress or you still owe someone an answer, continue where you left off.
+- If nothing is open, end your turn with `NO_REPLY`.
+
+Keep in mind:
+- Your last step may be missing from your history although it took effect, for example a message you sent or a subagent you created. Check this before you repeat a step.
+- Running commands, browser sessions and phone calls were cut off. The result of a phone call that was in progress will not arrive anymore.
+- Files in the terminal workspace may be gone. Check whether a file still exists before you rely on it.
+- Messages that were sent to you right before the restart may be lost.
+- The other agents were restored and woken up as well, with their history and schedules. Do not create them again.
+- Do not mention the restart unless it matters to the recipient, for example because something was lost.
