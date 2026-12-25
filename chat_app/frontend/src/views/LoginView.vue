@@ -1,4 +1,5 @@
 <script setup>
+import { EyeIcon, EyeOffIcon } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -56,15 +57,8 @@ async function submit() {
             <button type="button" :aria-label="visible ? t('login.hidePassword') : t('login.showPassword')"
               :aria-pressed="visible" @click="visible = !visible"
               class="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-2xl text-ink/70 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-none">
-              <svg v-if="visible" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4 9.5 7a11.7 11.7 0 0 1-2.3 3.6M6.6 6.6A11.6 11.6 0 0 0 2.5 12c1 3 4.5 7 9.5 7a9.7 9.7 0 0 0 4.1-.9" />
-              </svg>
-              <svg v-else class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2.5 12C3.5 9 7 5 12 5s8.5 4 9.5 7c-1 3-4.5 7-9.5 7s-8.5-4-9.5-7z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
+              <EyeOffIcon v-if="visible" class="size-5" />
+              <EyeIcon v-else class="size-5" />
             </button>
           </div>
 

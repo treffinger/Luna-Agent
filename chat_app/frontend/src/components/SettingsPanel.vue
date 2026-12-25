@@ -1,11 +1,10 @@
 <script setup>
+import { LogOutIcon, XIcon } from "@lucide/vue";
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import MaskIcon from "./MaskIcon.vue";
 import McpServers from "./McpServers.vue";
 import ToggleSwitch from "./ToggleSwitch.vue";
-import logoutIcon from "../assets/logout.svg";
 import { AGENT_NAME } from "../config.js";
 import { useNotifications } from "../composables/useNotifications.js";
 
@@ -46,10 +45,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         <button ref="closeButton" type="button" :aria-label="t('settings.close')" :title="t('settings.close')"
           @click="emit('close')"
           class="flex size-11 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-none">
-          <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+          <XIcon class="size-5" />
         </button>
       </header>
 
@@ -68,7 +64,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 
       <button type="button" @click="emit('logout')"
         class="flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-line bg-panel text-base font-semibold hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-none">
-        <MaskIcon :src="logoutIcon" class="size-5" />
+        <LogOutIcon class="size-5" />
         {{ t("chat.logout") }}
       </button>
     </div>

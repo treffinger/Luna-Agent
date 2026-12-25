@@ -1,11 +1,10 @@
 <script setup>
+import { CheckCheckIcon, CheckIcon } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import ChoicePrompt from "./ChoicePrompt.vue";
 import FileLabel from "./FileLabel.vue";
-import checkDelivered from "../assets/check-delivered.svg";
-import checkRead from "../assets/check-read.svg";
 import { renderMarkdown } from "../lib/markdown.js";
 
 const props = defineProps({ message: { type: Object, required: true } });
@@ -30,8 +29,8 @@ const isUser = computed(() => props.message.role === "user");
 const html = computed(() => (isUser.value ? "" : renderMarkdown(props.message.content)));
 const receipt = computed(() =>
   props.message.read
-    ? { icon: checkRead, label: t("receipt.read") }
-    : { icon: checkDelivered, label: t("receipt.delivered") },
+    ? { icon: CheckCheckIcon, label: t("receipt.read") }
+    : { icon: CheckIcon, label: t("receipt.delivered") },
 );
 </script>
 
@@ -47,8 +46,10 @@ const receipt = computed(() =>
     <div v-else class="markdown" v-html="html" />
     <time class="ml-2 inline-block text-[0.7rem]" :class="style.time">{{ message.time }}</time>
     <ChoicePrompt v-if="message.choice" :message="message" @answered="emit('answered', $event)" />
-    <img v-if="isUser" :src="receipt.icon" :alt="receipt.label" :title="receipt.label"
-      class="ml-1 inline-block h-3.5 w-auto align-[-2px]">
+    <span v-if="isUser" role="img" :aria-label="receipt.label" :title="receipt.label"
+      class="ml-1 inline-block align-[-4px]">
+      <component :is="receipt.icon" class="size-4.5" />
+    </span>
     <span v-if="message.reactions"
       class="absolute -bottom-4 left-3 rounded-full border border-line bg-panel px-2 py-0.5 text-lg leading-6 shadow-sm">{{
         message.reactions }}</span>

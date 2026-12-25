@@ -1,4 +1,5 @@
 <script setup>
+import { LockIcon } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -65,11 +66,7 @@ async function submit() {
     </fieldset>
 
     <p v-if="answer" class="mt-1 flex items-center gap-1.5 text-sm text-muted">
-      <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="5" y="11" width="14" height="10" rx="2" />
-        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-      </svg>
+      <LockIcon class="size-3.5" />
       {{ answer.time ? t("choice.answeredAt", { time: answer.time }) : t("choice.alreadyAnswered") }}
     </p>
 

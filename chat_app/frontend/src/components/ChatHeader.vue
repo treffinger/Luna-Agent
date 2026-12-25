@@ -1,9 +1,8 @@
 <script setup>
+import { SettingsIcon } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import ActivityIndicator from "./ActivityIndicator.vue";
-import MaskIcon from "./MaskIcon.vue";
-import settingsIcon from "../assets/settings.svg";
 import LunaAvatar from "../avatar/LunaAvatar.vue";
 import { AGENT_NAME } from "../config.js";
 
@@ -23,7 +22,7 @@ const { t } = useI18n();
     <ActivityIndicator :count="activeTasks" />
     <button type="button" :aria-label="t('settings.open')" :title="t('settings.open')" @click="$emit('open-settings')"
       class="pointer-events-auto absolute top-[max(env(safe-area-inset-top),0.75rem)] right-3 flex size-11 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-none md:right-6">
-      <MaskIcon :src="settingsIcon" class="size-5" />
+      <SettingsIcon class="size-5" />
     </button>
   </header>
 </template>
