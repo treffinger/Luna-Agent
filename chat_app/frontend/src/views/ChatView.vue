@@ -14,6 +14,7 @@ import { useMcpServers } from "../composables/useMcpServers.js";
 import { useNotifications } from "../composables/useNotifications.js";
 import { usePresence } from "../composables/usePresence.js";
 import { useSession } from "../composables/useSession.js";
+import { useUpdate } from "../composables/useUpdate.js";
 
 const { logout } = useSession();
 const {
@@ -33,6 +34,7 @@ const showSuggestions = computed(
 );
 const mood = useAvatarMood({ messages, status, busySubagents, isCallActive });
 const { refresh: refreshNotifications } = useNotifications();
+const { update, check: checkForUpdate } = useUpdate();
 const settingsOpen = ref(false);
 
 const composer = useTemplateRef("composer");
@@ -43,6 +45,7 @@ const composerObserver = new ResizeObserver(([entry]) => {
 
 usePresence();
 onMounted(refreshNotifications);
+onMounted(checkForUpdate);
 onMounted(() => composerObserver.observe(composer.value.$el));
 onBeforeUnmount(() => composerObserver.disconnect());
 </script>
@@ -52,7 +55,8 @@ onBeforeUnmount(() => composerObserver.disconnect());
     <div class="background-full pointer-events-none dark:bg-linear-to-b dark:from-canvas dark:to-[#121a3a]">
       <PixelBackground class="mask-behind-chat size-full" />
     </div>
-    <ChatHeader :active-tasks="activeTasks" :mood="mood" @open-settings="settingsOpen = true" />
+    <ChatHeader :active-tasks="activeTasks" :mood="mood" :update-available="update.available"
+      @open-settings="settingsOpen = true" />
     <MessageList :messages="messages" :status="status" @answered="markAnswered">
       <StartSuggestions v-if="showSuggestions" @sent="addUserMessage" />
     </MessageList>

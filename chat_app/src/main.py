@@ -1,7 +1,9 @@
 import hmac
 from datetime import timedelta
+from pathlib import Path
 
 from flask import Flask
+from packaging.version import Version
 
 import broker
 from auth import Authenticator, require_login
@@ -26,13 +28,16 @@ from endpoints import (
     ServiceWorkerView,
     SessionView,
     StreamView,
+    UpdateView,
 )
 from incoming_dispatcher import IncomingDispatcher
 from push import PUSH_PATH, NotificationBuilder, PresenceTracker, PushNotifier, SubscriptionStore, VapidKeys
 from runtime_client import RuntimeClient
 from stream_hub import hub
+from update_checker import UpdateChecker
 
 RUNTIME_API_URL = "http://agent-runtime:8003/api"
+VERSION_PATH = Path("/app/VERSION")
 
 config = ConfigLoader.load()
 Clock.timezone = config.timezone
@@ -40,6 +45,7 @@ app_config = config.app
 password_hash = app_config.password_hash.get_secret_value()
 chat_log = ChatLog(broker.INCOMING_QUEUE)
 runtime = RuntimeClient(RUNTIME_API_URL, app_config.runtime_api_token.get_secret_value())
+update_checker = UpdateChecker(Version(VERSION_PATH.read_text(encoding="utf-8")))
 
 subscriptions: SubscriptionStore | None = None
 presence: PresenceTracker | None = None
@@ -86,6 +92,7 @@ app.add_url_rule("/api/mcp/<name>/tools", view_func=McpToolsView.as_view("mcp_to
 app.add_url_rule(
     "/api/mcp/<name>/tools/<path:tool>", view_func=McpToolPermissionView.as_view("mcp_tool_permission", runtime)
 )
+app.add_url_rule("/api/update", view_func=UpdateView.as_view("update", update_checker))
 
 if subscriptions is not None and presence is not None:
     app.add_url_rule(

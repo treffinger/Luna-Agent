@@ -26,8 +26,16 @@
   },
   "settings": {
     "open": "Settings",
+    "openWithUpdate": "Settings, update available",
     "close": "Close settings",
     "title": "Settings",
+    "update": {
+      "title": "Update available",
+      "available": "Luna {version} is available.",
+      "releaseNotes": "See what's new",
+      "instructions": "To update, run these commands in the project folder:",
+      "podman": "If you use Podman, replace docker with podman. Then reload this page."
+    },
     "notifications": {
       "title": "Notifications",
       "loading": "Checking …",

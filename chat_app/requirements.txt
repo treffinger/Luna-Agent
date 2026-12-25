@@ -1,5 +1,6 @@
 Flask
 gunicorn
+packaging
 pika
 pydantic
 pywebpush

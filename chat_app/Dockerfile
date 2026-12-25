@@ -15,9 +15,10 @@ COPY chat_app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY packages/shared_models /packages/shared_models
 RUN pip install --no-cache-dir /packages/shared_models
+COPY VERSION .
 COPY chat_app/src/ src/
 COPY --from=assets /app/dist/ src/static/
-RUN chmod -R a+rX src
+RUN chmod -R a+rX src VERSION
 
 RUN useradd --create-home --uid 1000 app \
     && install -d -o app -g app /attachments /history /push

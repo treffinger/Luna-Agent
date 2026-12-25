@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import McpServers from "./McpServers.vue";
 import ToggleSwitch from "./ToggleSwitch.vue";
+import UpdateNotice from "./UpdateNotice.vue";
 import { AGENT_NAME } from "../config.js";
 import { useNotifications } from "../composables/useNotifications.js";
 
@@ -48,6 +49,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           <XIcon class="size-5" />
         </button>
       </header>
+
+      <UpdateNotice />
 
       <section v-if="state !== 'unavailable'" class="rounded-2xl border border-line bg-panel p-5">
         <div class="flex items-center justify-between gap-4">

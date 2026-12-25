@@ -15,6 +15,7 @@ from .push_subscription import PushSubscriptionView
 from .service_worker import ServiceWorkerView
 from .session import SessionView
 from .stream import StreamView
+from .update import UpdateView
 
 __all__ = [
     "ChoiceAnswerView",
@@ -34,4 +35,5 @@ __all__ = [
     "ServiceWorkerView",
     "SessionView",
     "StreamView",
+    "UpdateView",
 ]
