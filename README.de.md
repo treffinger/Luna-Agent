@@ -22,10 +22,10 @@ Neben einem eigenen Browser und Terminal, in dem er arbeiten kann, hat er auch Z
 
 ## Speicherort
 
-Skills, Erinnerungen, der Chatverlauf und die Zertifikate werden im Datenverzeichnis gespeichert.
+Skills, Erinnerungen, der Chatverlauf, der Zustand der Agenten und die Zertifikate werden im Datenverzeichnis gespeichert.
 Standardmäßig ist das das Verzeichnis `data/` im Projekt-Ordner.
 Wenn du einen anderen Ort verwenden möchtest, setze `DATA_DIR` in der Datei `.env` (Vorlage: `.env.example`).
-Dateianhänge und die Daten für Push-Benachrichtigungen liegen dagegen in Docker-Volumes.
+Dateianhänge, die Daten für Push-Benachrichtigungen sowie die Logins und Tool-Freigaben der MCP-Server liegen dagegen in Docker-Volumes.
 
 Die `config.yml` liegt standardmäßig direkt im Projekt-Ordner.
 Einen anderen Pfad kannst du in der `.env` mit `CONFIG_FILE_PATH` angeben.
@@ -110,9 +110,18 @@ Wenn Luna nicht mehr reagiert, hilft in der Regel ein Neustart:
 docker compose restart agent-runtime chat-app
 ```
 
-Was dabei verloren geht, steht unter [Was geht bei einem Neustart verloren?](#was-geht-bei-einem-neustart-verloren)
+Der interne Verlauf, die Subagenten und ihre Zeitpläne bleiben dabei erhalten.
+Falls der Neustart nicht hilft, kannst du Lunas internen Verlauf zurücksetzen:
 
-**Laufende API-Kosten:** Luna wird alle 15 Minuten automatisch aktiv und sendet dabei Anfragen an das Sprachmodell, auch wenn du nichts schreibst.
+1. Stoppe die Agenten mit `docker compose stop agent-runtime`.
+2. Lösche den Ordner `data/agents/00000000-0000-0000-0000-000000000000/`.
+3. Starte die Agenten wieder mit `docker compose start agent-runtime`.
+
+Luna kennt das bisherige Gespräch danach nicht mehr.
+Die Erinnerungen, die Subagenten und der Chatverlauf in der Web-Oberfläche bleiben erhalten.
+
+**Laufende API-Kosten:** Luna wird alle 15 bis 20 Minuten automatisch aktiv und sendet dabei Anfragen an das Sprachmodell, auch wenn du nichts schreibst.
+Auch bei jedem Neustart werden Luna und ihre Subagenten kurz aktiv.
 Dadurch entstehen laufend Kosten, die mit der Länge des Verlaufs steigen können.
 Es wird empfohlen, beim Anbieter des Sprachmodells ein Ausgabenlimit zu setzen.
 
@@ -203,10 +212,6 @@ Aktuell werden Dateien bis zu 100 MB unterstützt.
 Ja, Luna speichert wichtige Informationen dauerhaft in einem Gedächtnis-System.
 Die Erinnerungen liegen unter `data/memories/`.
 Ebenso wird der Chatverlauf unter `data/chat-history/` gespeichert.
-
-### Was geht bei einem Neustart verloren?
-
-Aktuell gehen der Chatverlauf (nur für den Agenten), gestartete Subagenten und zeitgesteuerte Aufgaben (Cron) verloren.
 
 ### Kann ich Luna auf dem Smartphone nutzen?
 

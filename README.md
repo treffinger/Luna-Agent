@@ -22,10 +22,10 @@ Besides its own browser and terminal to work in, it also has access to the telep
 
 ## Storage location
 
-Skills, memories, the chat history and the certificates are stored in the data directory.
+Skills, memories, the chat history, the state of the agents and the certificates are stored in the data directory.
 By default, this is the `data/` directory in the project folder.
 If you want to use a different location, set `DATA_DIR` in the `.env` file (template: `.env.example`).
-File attachments and the data for push notifications, however, are kept in Docker volumes.
+File attachments, the data for push notifications, and the logins and tool permissions of the MCP servers, however, are kept in Docker volumes.
 
 By default, `config.yml` is located directly in the project folder.
 You can specify a different path with `CONFIG_FILE_PATH` in the `.env` file.
@@ -110,9 +110,18 @@ If Luna stops responding, a restart usually helps:
 docker compose restart agent-runtime chat-app
 ```
 
-To find out what is lost in the process, see [What is lost on a restart?](#what-is-lost-on-a-restart)
+The internal history, the subagents and their schedules are kept.
+If the restart doesn't help, you can reset Luna's internal history:
 
-**Ongoing API costs:** Luna automatically becomes active every 15 minutes and sends requests to the language model, even if you don't write anything.
+1. Stop the agents with `docker compose stop agent-runtime`.
+2. Delete the folder `data/agents/00000000-0000-0000-0000-000000000000/`.
+3. Start the agents again with `docker compose start agent-runtime`.
+
+Luna then no longer knows the previous conversation.
+The memories, the subagents and the chat history in the web interface are kept.
+
+**Ongoing API costs:** Luna automatically becomes active every 15 to 20 minutes and sends requests to the language model, even if you don't write anything.
+Luna and its subagents also become active briefly on every restart.
 This causes ongoing costs, which can rise with the length of the history.
 It is recommended to set a spending limit with the provider of the language model.
 
@@ -203,10 +212,6 @@ Files of up to 100 MB are currently supported.
 Yes, Luna stores important information permanently in a memory system.
 The memories are located in `data/memories/`.
 The chat history is also stored, in `data/chat-history/`.
-
-### What is lost on a restart?
-
-Currently, the chat history (only for the agent), started subagents and scheduled tasks (cron) are lost.
 
 ### Can I use Luna on my smartphone?
 
