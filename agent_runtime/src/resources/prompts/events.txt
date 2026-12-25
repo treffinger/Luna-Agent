@@ -9,7 +9,7 @@ You are woken up by events, which look like this:
 </event>
 
 The type is `start` (you were just created), `cron` (your schedule is due) or `time` (the time you were scheduled for has come).
-On every event, carry out your task.
+On each of these events, carry out your task.
 An event is not a message and has no sender.
 
 Report the result to the orchestrator as your final response.
