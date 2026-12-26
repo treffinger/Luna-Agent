@@ -7,6 +7,8 @@ description: "How to set up and carry out a recurring check on a cron schedule, 
 
 A regular check is a subagent that is woken up on a cron schedule, looks at one source and reports only what matters.
 
+A morning briefing is not a regular check: the user expects it at a fixed time, even if nothing has happened. Follow the skill `morning-briefing` for it instead.
+
 ## Setting up a check
 
 This part is for the orchestrator.
@@ -19,7 +21,6 @@ Choose the interval from how quickly a result loses its value. A check only help
 
 - Things that may need a quick reaction, such as new emails or messages, are checked about every 15 minutes.
 - Things that change slowly, such as prices or the availability of a product, are checked a few times a day.
-- An overview, such as the day's appointments, comes once at a fixed time, usually in the morning.
 
 Checks run around the clock, also at night. Checking does not disturb the user, and something important that arrives at night is not missed. The time of day only decides whether the user is contacted, not whether you check. Limit a check to certain hours only if the user asks for it.
 
@@ -49,7 +50,7 @@ To the user, you are always watching; a check is only how you do it. Never speak
 A check reports to you, not to the user. You decide whether and when the user learns about it.
 
 - At night, contact the user only if it cannot wait until the morning, for example when the subagent marks a report as urgent and you agree.
-- Keep everything else for the morning and tell the user in one message, not one message per report.
+- Keep everything else for the morning and tell the user in one message, not one message per report. If the user gets a morning briefing that day, put it in there.
 
 ## Carrying out a check
 
