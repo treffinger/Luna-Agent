@@ -1,5 +1,5 @@
 <script setup>
-import { RepeatIcon } from "@lucide/vue";
+import { MoonIcon, RepeatIcon, SunIcon, SunriseIcon } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -8,6 +8,7 @@ import { formatDay } from "../../lib/calendar.js";
 
 const NOON = 12;
 const EVENING = 18;
+const PERIOD_ICONS = { morning: SunriseIcon, afternoon: SunIcon, evening: MoonIcon };
 
 const props = defineProps({ days: { type: Array, required: true } });
 const { t, locale } = useI18n();
@@ -41,7 +42,7 @@ function entryClass({ isPast, isNext }) {
     <table class="w-full table-fixed border-collapse text-left">
       <thead>
         <tr class="border-b border-line">
-          <td class="w-28" />
+          <td class="w-36" />
           <th v-for="{ day, isToday } in days" :key="day" scope="col" :aria-current="isToday ? 'date' : undefined"
             class="px-3 py-2 font-normal">
             <span class="flex items-center gap-2">
@@ -55,7 +56,10 @@ function entryClass({ isPast, isNext }) {
       <tbody>
         <tr v-for="{ id, cells } in periods" :key="id" class="h-24 border-line not-last:border-b">
           <th scope="row" class="px-4 py-3 align-top text-sm font-normal text-muted">
-            {{ t(`activities.calendar.${id}`) }}
+            <span class="flex items-center gap-2">
+              <component :is="PERIOD_ICONS[id]" v-if="PERIOD_ICONS[id]" class="size-4 shrink-0" aria-hidden="true" />
+              {{ t(`activities.calendar.${id}`) }}
+            </span>
           </th>
           <td v-for="{ day, isToday, entries } in cells" :key="day" class="p-1.5 align-top"
             :class="{ 'bg-surface/60': isToday }">
