@@ -25,9 +25,13 @@ from endpoints import (
     MessagesView,
     PresenceView,
     PushSubscriptionView,
+    ScheduledSubagentsView,
     ServiceWorkerView,
     SessionView,
     StreamView,
+    SubagentBrowserView,
+    SubagentCalendarView,
+    SubagentTerminalView,
     UpdateView,
 )
 from incoming_dispatcher import IncomingDispatcher
@@ -91,6 +95,14 @@ app.add_url_rule("/api/mcp/callback", view_func=McpCallbackView.as_view("mcp_cal
 app.add_url_rule("/api/mcp/<name>/tools", view_func=McpToolsView.as_view("mcp_tools", runtime))
 app.add_url_rule(
     "/api/mcp/<name>/tools/<path:tool>", view_func=McpToolPermissionView.as_view("mcp_tool_permission", runtime)
+)
+app.add_url_rule("/api/subagents/scheduled", view_func=ScheduledSubagentsView.as_view("scheduled_subagents", runtime))
+app.add_url_rule("/api/subagents/calendar", view_func=SubagentCalendarView.as_view("subagent_calendar", runtime))
+app.add_url_rule(
+    "/api/subagents/<uuid:agent_id>/terminal", view_func=SubagentTerminalView.as_view("subagent_terminal", runtime)
+)
+app.add_url_rule(
+    "/api/subagents/<uuid:agent_id>/browser", view_func=SubagentBrowserView.as_view("subagent_browser", runtime)
 )
 app.add_url_rule("/api/update", view_func=UpdateView.as_view("update", update_checker))
 

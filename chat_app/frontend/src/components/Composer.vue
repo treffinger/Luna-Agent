@@ -83,7 +83,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="composer-inset absolute inset-x-0 bottom-0 mx-auto w-full max-w-3xl px-3 pt-2 md:px-6 md:pb-6">
+  <div class="absolute inset-x-0 bottom-0 mx-auto w-full max-w-3xl px-3 py-2 md:px-6 md:pb-6">
     <form @submit.prevent="submit">
       <fieldset :disabled="uploading" class="min-w-0 disabled:opacity-60">
         <ul :aria-label="t('chat.selectedFiles')" class="mb-2 flex flex-wrap gap-2 empty:hidden">

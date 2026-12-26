@@ -73,12 +73,18 @@
 }
 
 @layer components {
-  .composer-inset {
-    padding-bottom: max(env(safe-area-inset-bottom), 1rem);
-    transition: padding-bottom var(--keyboard-transition, 0s);
+  .main-navigation {
+    @variant max-md {
+      --navigation-height: calc(3.75rem + 1px + max(env(safe-area-inset-bottom), 1rem));
+      height: var(--navigation-height);
+      transition:
+        margin-bottom var(--keyboard-transition, 0s),
+        visibility var(--keyboard-transition, 0s);
 
-    html[data-keyboard] & {
-      padding-bottom: 0.5rem;
+      html[data-keyboard] & {
+        margin-bottom: calc(-1 * var(--navigation-height));
+        visibility: hidden;
+      }
     }
   }
 

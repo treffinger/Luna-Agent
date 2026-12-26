@@ -116,7 +116,19 @@
     "browser": "Using the browser",
     "working": "Working"
   },
-  "activity": {
-    "tasks": "{count} task active | {count} tasks active"
+  "navigation": {
+    "label": "Main navigation",
+    "chat": "Chat",
+    "activities": "Activities",
+    "unread": "New message"
+  },
+  "activities": {
+    "title": "Activities",
+    "count": "{count} task active | {count} tasks active",
+    "tabs": {
+      "active": "Active",
+      "scheduled": "Scheduled",
+      "list": "List"
+    }
   }
 }

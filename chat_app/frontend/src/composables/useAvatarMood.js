@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 const SLEEP_AFTER_MS = 5 * 60_000;
 const MIN_HOLD_MS = 1_000;
 
-export function useAvatarMood({ messages, status, busySubagents, isCallActive }) {
+export function useAvatarMood({ newReplies, status, busySubagents, isCallActive }) {
   const asleep = ref(false);
   let sleepTimeout;
   let holdTimeout;
@@ -18,8 +18,6 @@ export function useAvatarMood({ messages, status, busySubagents, isCallActive })
 
   const target = computed(() => activity.value ?? (asleep.value ? "sleeping" : "happy"));
   const mood = ref(target.value);
-
-  const newReplies = computed(() => messages.filter((message) => message.role === "assistant" && message.fresh).length);
 
   function stayAwake() {
     clearTimeout(sleepTimeout);
