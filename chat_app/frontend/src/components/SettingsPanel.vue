@@ -39,8 +39,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 
 <template>
   <div role="dialog" aria-modal="true" :aria-label="t('settings.title')"
-    class="absolute inset-0 z-20 flex flex-col overflow-y-auto bg-canvas px-5 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] md:px-6">
-    <div class="mx-auto flex w-full max-w-[34rem] flex-col gap-8">
+    class="absolute inset-0 z-20 flex flex-col overflow-y-auto bg-canvas pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+    <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-5 md:px-7">
       <header class="flex items-center justify-between">
         <h1 class="font-display text-2xl leading-tight font-bold">{{ t("settings.title") }}</h1>
         <button ref="closeButton" type="button" :aria-label="t('settings.close')" :title="t('settings.close')"
