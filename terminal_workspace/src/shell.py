@@ -2,12 +2,16 @@ import asyncio
 import os
 import signal
 import tempfile
+from collections import deque
 from pathlib import Path
 
+from command_record import CommandRecord
 from exceptions import ShellError
 from models import CommandError, CommandResult
+from shared_models.subagents import CommandStatus, TerminalCommand, TerminalState
 
 MAX_OUTPUT_BYTES = 100_000
+MAX_FINISHED_COMMANDS = 20
 INTERRUPT_GRACE_SECONDS = 2
 
 
@@ -15,6 +19,8 @@ class Shell:
     def __init__(self) -> None:
         self._process: asyncio.subprocess.Process | None = None
         self._lock = asyncio.Lock()
+        self._running: CommandRecord | None = None
+        self._finished: deque[TerminalCommand] = deque(maxlen=MAX_FINISHED_COMMANDS)
 
     async def run(self, command: str, timeout: float) -> CommandResult | CommandError:
         async with self._lock:
@@ -24,15 +30,38 @@ class Shell:
                 stdout.touch()
                 stderr.touch()
 
+                self._running = CommandRecord(command, stdout, stderr)
+                status: CommandStatus = "failed"
                 try:
                     await self._execute(f". {script} >{stdout} 2>{stderr} </dev/null", timeout)
+                    status = "done"
                 except ShellError as e:
                     return CommandError(error=str(e), stdout=_read(stdout), stderr=_read(stderr))
                 except BaseException:
                     self._kill()
                     raise
+                finally:
+                    self._finished.append(self._running.snapshot(status))
+                    self._running = None
 
                 return CommandResult(stdout=_read(stdout), stderr=_read(stderr))
+
+    def state(self) -> TerminalState:
+        commands = list(self._finished)
+        if self._running:
+            commands.append(self._running.snapshot("running"))
+        return TerminalState(working_directory=self._working_directory(), commands=commands)
+
+    def close(self) -> None:
+        self._kill()
+
+    def _working_directory(self) -> str | None:
+        if self._process is None:
+            return None
+        try:
+            return os.readlink(f"/proc/{self._process.pid}/cwd")
+        except OSError:
+            return None
 
     async def _execute(self, line: str, timeout: float) -> None:
         process = await self._get_process()
