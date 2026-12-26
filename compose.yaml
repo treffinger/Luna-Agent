@@ -142,6 +142,7 @@ services:
       - --allowed-hosts=browser:8001
       - --output-dir=/mnt/browser
       - --isolated
+      - --init-page=/opt/live-view/live_view.js
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:8001/mcp').then(() => process.exit(0)).catch(() => process.exit(1))"]
       interval: 10s
