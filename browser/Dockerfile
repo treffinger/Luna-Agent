@@ -1,5 +1,7 @@
 FROM mcr.microsoft.com/playwright/mcp:latest
 
 USER root
-RUN mkdir /mnt/browser && chown node:node /mnt/browser
+COPY live_view.js /opt/live-view/live_view.js
+RUN chmod -R a+rX /opt/live-view \
+    && mkdir /mnt/browser && chown node:node /mnt/browser
 USER node
