@@ -129,6 +129,60 @@
       "active": "Active",
       "scheduled": "Scheduled",
       "list": "List"
+    },
+    "nothingActive": "Nothing is running right now. As soon as {name} works in the background, you can watch here.",
+    "nothingScheduled": "Nothing is scheduled yet. Ask {name} in the chat to do something regularly or at a certain time.",
+    "loadFailed": "This could not be loaded.",
+    "retry": "Try again",
+    "unavailable": "This view is not available right now.",
+    "views": {
+      "label": "View",
+      "browser": "Browser",
+      "terminal": "Terminal"
+    },
+    "browser": {
+      "image": "Current picture of the browser",
+      "closed": "No page is open right now.",
+      "enlarge": "Enlarge",
+      "close": "Close enlarged view"
+    },
+    "terminal": {
+      "closed": "The terminal is closed right now.",
+      "failed": "Aborted"
+    },
+    "calendar": {
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "today": "Today, {date}",
+      "several": "Several times a day",
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "next": "Up next",
+      "count": "Nothing scheduled | {count} run | {count} runs",
+      "empty": "Nothing scheduled."
+    },
+    "list": {
+      "task": "Task",
+      "rhythm": "Rhythm",
+      "nextRun": "Next time"
+    },
+    "time": {
+      "fullHour": "{hour}:00",
+      "exact": "{hour}:{minute}",
+      "date": "{day} at {time}"
+    },
+    "rhythm": {
+      "single": "Once",
+      "custom": "Custom schedule",
+      "daily": "daily",
+      "weekday": "every {day}",
+      "weekdayRange": "{from} to {to}",
+      "monthly": "every month on day {day}",
+      "yearly": "every year on {date}",
+      "minutes": "every minute | every {n} minutes",
+      "hours": "hourly | every {n} hours",
+      "several": "several times a day"
     }
   }
 }

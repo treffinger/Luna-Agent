@@ -51,7 +51,7 @@ onMounted(checkForUpdate);
         :class="{ invisible: view !== 'chat' }" :inert="view !== 'chat'" @sent="addUserMessage"
         @answered="markAnswered" />
       <KeepAlive>
-        <ActivitiesView v-if="view === 'activities'" />
+        <ActivitiesView v-if="view === 'activities'" :subagents="subagents" />
       </KeepAlive>
       <SettingsButton :update-available="update.available" @click="settingsOpen = true" />
     </div>

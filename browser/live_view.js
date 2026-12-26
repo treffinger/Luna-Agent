@@ -15,7 +15,7 @@ class LivePage {
   constructor(page) {
     this.page = page;
     this.image = null;
-    this.sequence = 0;
+    this.sequence = Date.now();
     this.firstFrame = null;
     this.stopTimer = null;
     this.transition = Promise.resolve();

@@ -129,6 +129,60 @@
       "active": "Aktiv",
       "scheduled": "Geplant",
       "list": "Liste"
+    },
+    "nothingActive": "Gerade läuft nichts. Sobald {name} im Hintergrund arbeitet, kannst du hier zusehen.",
+    "nothingScheduled": "Noch ist nichts geplant. Bitte {name} im Chat, etwas regelmäßig oder zu einer bestimmten Zeit zu erledigen.",
+    "loadFailed": "Das konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "unavailable": "Die Ansicht ist gerade nicht erreichbar.",
+    "views": {
+      "label": "Ansicht",
+      "browser": "Browser",
+      "terminal": "Terminal"
+    },
+    "browser": {
+      "image": "Aktuelles Bild des Browsers",
+      "closed": "Gerade ist keine Seite geöffnet.",
+      "enlarge": "Vergrößern",
+      "close": "Vergrößerte Ansicht schließen"
+    },
+    "terminal": {
+      "closed": "Das Terminal ist gerade geschlossen.",
+      "failed": "Abgebrochen"
+    },
+    "calendar": {
+      "previousWeek": "Vorherige Woche",
+      "nextWeek": "Nächste Woche",
+      "today": "Heute, {date}",
+      "several": "Mehrmals täglich",
+      "morning": "Morgens",
+      "afternoon": "Nachmittags",
+      "evening": "Abends",
+      "next": "Als Nächstes",
+      "count": "Nichts geplant | {count} Termin | {count} Termine",
+      "empty": "Nichts geplant."
+    },
+    "list": {
+      "task": "Aufgabe",
+      "rhythm": "Rhythmus",
+      "nextRun": "Nächstes Mal"
+    },
+    "time": {
+      "fullHour": "{hour} Uhr",
+      "exact": "{hour}:{minute} Uhr",
+      "date": "{day} um {time}"
+    },
+    "rhythm": {
+      "single": "Einmalig",
+      "custom": "Eigener Zeitplan",
+      "daily": "täglich",
+      "weekday": "jeden {day}",
+      "weekdayRange": "{from} bis {to}",
+      "monthly": "jeden Monat am {day}.",
+      "yearly": "jedes Jahr am {date}",
+      "minutes": "jede Minute | alle {n} Minuten",
+      "hours": "stündlich | alle {n} Stunden",
+      "several": "mehrmals täglich"
     }
   }
 }
