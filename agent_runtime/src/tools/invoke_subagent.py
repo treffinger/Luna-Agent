@@ -21,7 +21,7 @@ class InvokeSubagentArgs(BaseModel):
     )
     user_facing_title: str = Field(
         min_length=1,
-        description="Human-readable description of the subagent in a few words, e.g. 'Compare flights to Lisbon'. The user sees it in the interface, so write it in the user's language and avoid technical terms such as agent, cron or hook",
+        description="Human-readable description of the subagent in a few words, e.g. 'Compare flights to Lisbon'. The user sees it in the interface, so write it in the user's language and avoid technical terms such as agent, cron or hook. Leave out the time and schedule, because the interface already shows them based on the hook",
     )
     prompt: str = Field(description="The task of the subagent. It becomes part of its system prompt")
     cron_hook: str | None = Field(
