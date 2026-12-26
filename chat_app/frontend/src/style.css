@@ -75,8 +75,10 @@
 @layer components {
   .main-navigation {
     @variant max-md {
-      --navigation-height: calc(3.75rem + 1px + max(env(safe-area-inset-bottom), 1rem));
+      --navigation-inset: max(env(safe-area-inset-bottom) - 0.875rem, 0.75rem);
+      --navigation-height: calc(3.75rem + 1px + var(--navigation-inset));
       height: var(--navigation-height);
+      padding-inline: var(--navigation-inset);
       transition:
         margin-bottom var(--keyboard-transition, 0s),
         visibility var(--keyboard-transition, 0s);

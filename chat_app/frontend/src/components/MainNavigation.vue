@@ -17,7 +17,7 @@ const { t } = useI18n();
 
 <template>
   <nav :aria-label="t('navigation.label')"
-    class="main-navigation z-10 shrink-0 border-t border-line bg-canvas px-3 pt-2 md:absolute md:top-[max(env(safe-area-inset-top),0.75rem)] md:left-[max(env(safe-area-inset-left),1.5rem)] md:border-0 md:bg-transparent md:p-0">
+    class="main-navigation z-10 shrink-0 border-t border-line bg-canvas pt-2 md:absolute md:top-[max(env(safe-area-inset-top),0.75rem)] md:left-[max(env(safe-area-inset-left),1.5rem)] md:border-0 md:bg-transparent md:p-0">
     <ul class="flex h-13 rounded-full bg-surface p-1 md:h-11">
       <li v-for="{ id, icon } in VIEWS" :key="id" class="flex-1 md:flex-none">
         <button type="button" :aria-current="view === id ? 'page' : undefined" @click="view = id"
