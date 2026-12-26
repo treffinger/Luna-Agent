@@ -1,4 +1,5 @@
 import chartIcon from "../assets/suggestions/chart.svg";
+import coffeeIcon from "../assets/suggestions/coffee.svg";
 import documentIcon from "../assets/suggestions/document.svg";
 import fruitVegetablesIcon from "../assets/suggestions/fruit-vegetables.svg";
 import ticketsIcon from "../assets/suggestions/tickets.svg";
@@ -8,6 +9,7 @@ const SUGGESTIONS = [
   { id: "mealPlan", icon: fruitVegetablesIcon },
   { id: "concert", icon: ticketsIcon },
   { id: "price", icon: chartIcon },
+  { id: "morningBriefing", icon: coffeeIcon },
 ];
 
 export function pickSuggestions(count) {

@@ -90,6 +90,11 @@
         "title": "Watch a price",
         "description": "Daily checks, and a message when it changes",
         "prompt": "I'd like to track the price of a product. Ask me for the link, tell me the current price, then check it every morning at 8. Message me when it changes."
+      },
+      "morningBriefing": {
+        "title": "Start the day informed",
+        "description": "What matters today, every morning",
+        "prompt": "I'd like a morning briefing with what matters most for the day. See what you have access to, then ask me what it should cover, what time it should arrive and on which days."
       }
     }
   },

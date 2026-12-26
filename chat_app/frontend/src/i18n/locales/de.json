@@ -90,6 +90,11 @@
         "title": "Preis im Blick",
         "description": "Bescheid bekommen, wenn er sich ändert",
         "prompt": "Ich möchte den Preis eines Produkts beobachten. Frag mich nach dem Link, nenn mir den aktuellen Preis und prüfe ihn dann jeden Morgen um 8 Uhr. Schreib mir, wenn er sich ändert."
+      },
+      "morningBriefing": {
+        "title": "Gut in den Tag starten",
+        "description": "Jeden Morgen das Wichtigste auf einen Blick",
+        "prompt": "Ich möchte morgens ein Briefing mit dem Wichtigsten für den Tag bekommen. Schau nach, worauf du zugreifen kannst, und frag mich dann, was hinein soll, um wie viel Uhr und an welchen Tagen es kommen soll."
       }
     }
   },
