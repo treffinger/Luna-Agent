@@ -4,9 +4,11 @@ from threading import Thread
 from uuid import uuid4
 
 import litellm
+from requests import RequestException
 
 from agent import Agent, ContextCompressor, LanguageModel
 from api import RuntimeApi
+from browser_client import BrowserClient
 from clock import Clock
 from context_renderer import ContextRenderer
 from external_mcp import McpServerRegistry, McpTokenStore, ToolPermissionStore
@@ -19,8 +21,11 @@ from message_broker import STATUS_QUEUE, CommunicationPolicy, MessageBroker
 from models.definitions import SubagentDefinition
 from models.events import Heartbeat, Restart, SubagentEvent, SubagentSummary
 from models.subagent import Subagent
+from observation import AgentObserver, BrowserPageTracker, SubagentMonitor
 from persistence import AgentRepository
+from schedule import SchedulePlanner
 from shared_models.agent_activity import Action
+from shared_models.subagents import AGENT_ID_META_KEY
 from status_publisher import StatusPublisher
 from tools import (
     AskUser,
@@ -50,6 +55,7 @@ TERMINAL_WORKSPACE_URL = "http://terminal-workspace:8000"
 TERMINAL_WORKSPACE_API_URL = f"{TERMINAL_WORKSPACE_URL}/api"
 TERMINAL_WORKSPACE_MCP_URL = f"{TERMINAL_WORKSPACE_URL}/mcp"
 BROWSER_MCP_URL = "http://browser:8001/mcp"
+BROWSER_LIVE_VIEW_URL = "http://browser:8004"
 ASTERISK_HOST = "asterisk:8002"
 ARI_USER = "voice"
 ORCHESTRATOR_AGENT_ID = "00000000-0000-0000-0000-000000000000"
@@ -92,7 +98,12 @@ class Supervisor:
         if self._call_manager:
             self._call_manager.start()
         self._mcp_servers.start()
-        RuntimeApi(self._mcp_servers, self._config.app.runtime_api_token.get_secret_value()).start()
+        RuntimeApi(
+            self._mcp_servers,
+            SchedulePlanner(self.list_subagents),
+            SubagentMonitor(self.get_subagent, self._workspace_client, BrowserClient(BROWSER_LIVE_VIEW_URL)),
+            self._config.app.runtime_api_token.get_secret_value(),
+        ).start()
         self._start_agents()
         self._status_publisher.start()
 
@@ -172,7 +183,7 @@ class Supervisor:
                 DeleteHook(self),
                 DeleteSubagent(self),
                 *self._get_memory_tools(),
-                *McpTool.load(McpSession(TERMINAL_WORKSPACE_MCP_URL)),
+                *self._load_terminal_tools(ORCHESTRATOR_AGENT_ID),
                 *McpTool.load(McpSession(BROWSER_MCP_URL)),
             ],
             default_recipient=USER_ID,
@@ -200,9 +211,21 @@ class Supervisor:
             connected_mcp_servers=[state.name for state in self._mcp_servers.states() if state.status == "connected"],
         )
 
-    def invoke_subagent(self, task: str, description: str, cron: str | None, time: str | None) -> str:
+    def _load_terminal_tools(self, agent_id: str) -> list[McpTool]:
+        return McpTool.load(McpSession(TERMINAL_WORKSPACE_MCP_URL), {AGENT_ID_META_KEY: agent_id})
+
+    def invoke_subagent(
+        self, task: str, description: str, user_facing_title: str, cron: str | None, time: str | None
+    ) -> str:
         subagent = self._create_subagent(
-            SubagentDefinition(agent_id=str(uuid4()), description=description, task=task, cron=cron, time=time)
+            SubagentDefinition(
+                agent_id=str(uuid4()),
+                description=description,
+                user_facing_title=user_facing_title,
+                task=task,
+                cron=cron,
+                time=time,
+            )
         )
         subagent.store.save_definition(subagent)
         self._subagents[subagent.agent_id] = subagent
@@ -224,6 +247,8 @@ class Supervisor:
             skills=ContextRenderer.render_skills(self._skill_loader.load()),
             memories=self._render_memory_overview(),
         )
+        browser_session = McpSession(BROWSER_MCP_URL)
+        observer = AgentObserver(BrowserPageTracker(browser_session), self._status_publisher.notify)
         agent = Agent(
             id=agent_id,
             prompt=f"{prompt}\n# Task\n\n{definition.task}",
@@ -232,8 +257,8 @@ class Supervisor:
                 StartCall(self._call_manager, agent_id),
                 ViewImage(self._workspace_client),
                 *self._get_memory_tools(),
-                *McpTool.load(McpSession(TERMINAL_WORKSPACE_MCP_URL)),
-                *McpTool.load(McpSession(BROWSER_MCP_URL)),
+                *observer.observe_terminal(self._load_terminal_tools(agent_id)),
+                *observer.observe_browser(McpTool.load(browser_session)),
             ],
             default_recipient=ORCHESTRATOR_AGENT_ID,
             message_broker=self._message_broker,
@@ -243,7 +268,7 @@ class Supervisor:
             on_activity_change=self._status_publisher.notify,
             external_tools=self._mcp_servers.create_agent_tools(),
         )
-        return Subagent(**definition.model_dump(), agent=agent, store=store)
+        return Subagent(**definition.model_dump(), agent=agent, store=store, observer=observer)
 
     def _start_hook(self, subagent: Subagent) -> None:
         if subagent.cron:
@@ -267,6 +292,9 @@ class Supervisor:
 
     def list_subagents(self) -> list[Subagent]:
         return list(self._subagents.values())
+
+    def get_subagent(self, agent_id: str) -> Subagent | None:
+        return self._subagents.get(agent_id)
 
     def list_active_subagents(self) -> list[Subagent]:
         active = []
@@ -301,8 +329,15 @@ class Supervisor:
 
         subagent.agent.stop()
         subagent.store.delete()
+        self._close_shell(agent_id)
         self._status_publisher.notify()
         return True
+
+    def _close_shell(self, agent_id: str) -> None:
+        try:
+            self._workspace_client.close_shell(agent_id)
+        except RequestException as e:
+            logger.warning(f'Could not close the shell of agent "{agent_id}": {e}')
 
     def _load_prompt(self, prompt_parts: list[str]) -> str:
         path = Path(__file__).parent / "resources/prompts"

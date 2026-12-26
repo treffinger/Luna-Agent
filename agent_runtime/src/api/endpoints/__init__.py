@@ -3,3 +3,7 @@ from .mcp_login import McpLoginView
 from .mcp_logout import McpLogoutView
 from .mcp_tool_permission import McpToolPermissionView
 from .mcp_tools import McpToolsView
+from .scheduled_subagents import ScheduledSubagentsView
+from .subagent_browser import SubagentBrowserView
+from .subagent_calendar import SubagentCalendarView
+from .subagent_terminal import SubagentTerminalView

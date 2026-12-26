@@ -19,6 +19,10 @@ class InvokeSubagentArgs(BaseModel):
     description: str = Field(
         description="Description of what the agent does. This information is recorded for you in case the context of this conversation is compressed"
     )
+    user_facing_title: str = Field(
+        min_length=1,
+        description="Human-readable description of the subagent in a few words, e.g. 'Compare flights to Lisbon'. The user sees it in the interface, so write it in the user's language and avoid technical terms such as agent, cron or hook",
+    )
     prompt: str = Field(description="The task of the subagent. It becomes part of its system prompt")
     cron_hook: str | None = Field(
         default=None,
@@ -55,7 +59,7 @@ class InvokeSubagent(Tool[InvokeSubagentArgs]):
                 {"error": "Invalid time. Use an ISO 8601 date and time in the future, e.g. '2026-12-20T15:10'."}
             )
 
-        agent_id = self._supervisor.invoke_subagent(args.prompt, args.description, cron, time)
+        agent_id = self._supervisor.invoke_subagent(args.prompt, args.description, args.user_facing_title, cron, time)
         return json.dumps({"status": "The subagent has been successfully created.", "agent_id": agent_id})
 
     def _is_valid_cron(self, cron: str) -> bool:

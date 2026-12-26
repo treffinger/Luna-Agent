@@ -46,7 +46,10 @@ class StatusPublisher:
         activity = SubagentActivity(
             subagents=[
                 ActiveSubagent(
-                    agent_id=subagent.agent_id, description=subagent.description, busy=subagent.agent.is_busy
+                    agent_id=subagent.agent_id,
+                    user_facing_title=subagent.user_facing_title,
+                    busy=subagent.agent.is_busy,
+                    views=subagent.observer.views,
                 )
                 for subagent in self._snapshot()
             ]

@@ -30,6 +30,7 @@ class ListSubagents(Tool[ListSubagentsArgs]):
             [
                 {
                     "agent_id": subagent.agent_id,
+                    "user_facing_title": subagent.user_facing_title,
                     "description": subagent.description,
                     "cron": subagent.cron,
                     "time": subagent.time,

@@ -1,6 +1,7 @@
 import requests
 
 from shared_models.chat_elements import Attachment
+from shared_models.subagents import TerminalState
 
 
 class WorkspaceClient:
@@ -20,3 +21,15 @@ class WorkspaceClient:
             raise ValueError(response.json()["error"])
         response.raise_for_status()
         return response.headers["Content-Type"], response.content
+
+    def get_terminal_state(self, agent_id: str) -> TerminalState | None:
+        response = requests.get(f"{self._base_url}/shells/{agent_id}", timeout=10)
+        if response.status_code == 404:
+            return None
+        response.raise_for_status()
+        return TerminalState.model_validate_json(response.content)
+
+    def close_shell(self, agent_id: str) -> None:
+        response = requests.delete(f"{self._base_url}/shells/{agent_id}", timeout=10)
+        if response.status_code != 404:
+            response.raise_for_status()
