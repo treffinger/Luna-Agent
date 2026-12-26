@@ -9,4 +9,4 @@ class ScheduledSubagentsView(MethodView):
         self._planner = planner
 
     def get(self) -> Response:
-        return jsonify(self._planner.scheduled_subagents().model_dump(mode="json"))
+        return jsonify(self._planner.get_scheduled_subagents().model_dump(mode="json"))

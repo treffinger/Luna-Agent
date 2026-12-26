@@ -16,7 +16,7 @@ class SchedulePlanner:
     def __init__(self, list_subagents: Callable[[], list[Subagent]]) -> None:
         self._list_subagents = list_subagents
 
-    def scheduled_subagents(self) -> ScheduledSubagents:
+    def get_scheduled_subagents(self) -> ScheduledSubagents:
         now = datetime.now(Clock.timezone)
         scheduled = []
         for subagent in self._list_subagents():
@@ -33,7 +33,7 @@ class SchedulePlanner:
             )
         return ScheduledSubagents(now=now, subagents=sorted(scheduled, key=lambda entry: entry.next_run))
 
-    def calendar(self, first_day: date) -> SubagentCalendar:
+    def get_calendar(self, first_day: date) -> SubagentCalendar:
         start = datetime.combine(first_day, time.min, Clock.timezone)
         end = datetime.combine(first_day + timedelta(days=CALENDAR_DAYS), time.min, Clock.timezone)
         entries = [

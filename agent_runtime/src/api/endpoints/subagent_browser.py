@@ -12,7 +12,7 @@ class SubagentBrowserView(MethodView):
 
     def get(self, agent_id: str) -> tuple[Response, int] | Response:
         try:
-            frame = self._monitor.browser_frame(agent_id, request.args.get("after", type=int))
+            frame = self._monitor.get_browser_frame(agent_id, request.args.get("after", type=int))
         except RequestException as e:
             logger.warning(f'Could not load the browser view of agent "{agent_id}": {e}')
             return jsonify(error="browser unavailable"), 502

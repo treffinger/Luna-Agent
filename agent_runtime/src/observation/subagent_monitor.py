@@ -22,12 +22,12 @@ class SubagentMonitor:
         self._workspace_client = workspace_client
         self._browser_client = browser_client
 
-    def terminal(self, agent_id: str) -> TerminalState | None:
+    def get_terminal(self, agent_id: str) -> TerminalState | None:
         if self._find_subagent(agent_id) is None:
             return None
         return self._workspace_client.get_terminal_state(agent_id)
 
-    def browser_frame(self, agent_id: str, after: int | None) -> BrowserFrame | None:
+    def get_browser_frame(self, agent_id: str, after: int | None) -> BrowserFrame | None:
         subagent = self._find_subagent(agent_id)
         if subagent is None:
             return None

@@ -12,7 +12,7 @@ class SubagentCalendarView(MethodView):
 
     def get(self) -> tuple[Response, int] | Response:
         try:
-            calendar = self._planner.calendar(date.fromisoformat(request.args.get("from", "")))
+            calendar = self._planner.get_calendar(date.fromisoformat(request.args.get("from", "")))
         except (ValueError, OverflowError):
             return jsonify(error="from must be a date"), 400
         return jsonify(calendar.model_dump(mode="json"))

@@ -12,7 +12,7 @@ class SubagentTerminalView(MethodView):
 
     def get(self, agent_id: str) -> tuple[Response, int] | Response:
         try:
-            terminal = self._monitor.terminal(agent_id)
+            terminal = self._monitor.get_terminal(agent_id)
         except RequestException as e:
             logger.warning(f'Could not load the terminal of agent "{agent_id}": {e}')
             return jsonify(error="terminal workspace unavailable"), 502
