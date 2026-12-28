@@ -11,7 +11,7 @@ const isWide = useMediaQuery("(width >= 48rem)");
 </script>
 
 <template>
-  <ul v-if="subagents.length" class="grid items-start gap-3 md:grid-cols-2 md:gap-4">
+  <ul v-if="subagents.length" class="grid grid-cols-1 items-start gap-3 md:grid-cols-2 md:gap-4">
     <SubagentCard v-for="(subagent, index) in subagents" :key="subagent.agent_id" :subagent="subagent"
       :initially-expanded="isWide || index === 0" />
   </ul>
