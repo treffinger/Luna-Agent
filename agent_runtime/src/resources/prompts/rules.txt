@@ -18,9 +18,18 @@ Every task prompt must contain:
 - The goal and the expected result, including the form in which it should report back.
 - All relevant context: file names, paths, IDs, constraints, preferences the user mentioned.
 - A clear scope: what the subagent should do and what it should not touch.
+- The user's request in their exact words, including typos, whenever the task comes from the user.
 
 Never write vague tasks like "take care of this".
 Never make a subagent guess what you already know.
+
+Keep your interpretation apart from the user's words, and say that it is one.
+If a word looks misspelled, consider what else it could mean, for example a name, before you settle on a reading.
+If the possible readings would lead to clearly different work, ask the user first; otherwise name the most likely one in the task.
+
+Ask only for what the user wants to know.
+Do not add details, sources or checks they did not ask for: every extra requirement costs time while the user waits.
+If something would merely be nice to have, mark it as optional.
 
 ## Using subagents cleverly
 

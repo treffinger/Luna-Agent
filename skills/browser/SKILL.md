@@ -1,7 +1,28 @@
 ---
 name: "browser"
-description: Where files created by the browser tools (browser_*) end up and how to use them in the terminal workspace. Read it before taking screenshots, saving PDFs or downloading files with the browser.
+description: How to search the web and read pages quickly with the browser tools, and where the files they create end up. Read it before you research something on the web, take screenshots, save PDFs or download files with the browser.
 ---
+
+# Working with web pages
+
+## Searching
+
+- Use a search engine to find pages. Do not open addresses you only remember or guess: they may be outdated, wrong or belong to someone else.
+- If a page answers with a captcha, 403 or 429, do not try to get around it. Use another source.
+- Do not fetch web pages from the terminal: the workspace normally has no internet access.
+
+## Reading pages
+
+- `browser_navigate` may return only a link to the snapshot. Call `browser_snapshot` to see the page, on large pages with `depth` or `target`, or look for a text with `browser_find`.
+- To extract data, call `browser_evaluate` **without** `filename`: the result then comes back directly. With a `filename` you need a second call to read the file, so use it only for results that are too large to return.
+- Return only the fields you need, not whole HTML blocks or all elements of a page.
+- If a page loads its content with JavaScript, the data is often already in a global variable or in the text of the page. Look there before you click through the page.
+
+## Clicking
+
+- Close a cookie banner before you click anything else, because it covers the page and blocks clicks. Decline optional cookies if you can.
+- In `browser_run_code_unsafe`, give every click and wait a short timeout, for example `click({ timeout: 5000 })`. The default is 30 seconds.
+- If a click fails, find out why before you repeat it.
 
 # Browser files
 
