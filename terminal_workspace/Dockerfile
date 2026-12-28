@@ -32,6 +32,10 @@ RUN apt-get update \
         ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
+COPY terminal_workspace/agent-requirements.txt /opt/agent/requirements.txt
+RUN python3 -m venv /opt/agent/venv \
+    && /opt/agent/venv/bin/pip install --no-cache-dir -r /opt/agent/requirements.txt
+
 COPY terminal_workspace/requirements.txt /opt/server/requirements.txt
 RUN python3 -m venv /opt/server/venv \
     && /opt/server/venv/bin/pip install --no-cache-dir -r /opt/server/requirements.txt
@@ -43,6 +47,7 @@ RUN chmod -R a+rX /opt/server/src
 RUN useradd --create-home --uid 1000 agent \
     && mkdir /mnt/attachments /mnt/browser /mnt/builtin-skills /mnt/skills \
     && chown agent:agent /mnt/attachments /mnt/browser
+ENV PATH="/opt/agent/venv/bin:$PATH"
 USER agent
 WORKDIR /home/agent
 

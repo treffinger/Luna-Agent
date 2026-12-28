@@ -15,6 +15,8 @@ def register(mcp: MCPServer, shells: ShellPool) -> None:
             "Working directory, environment variables and background processes are kept between calls. "
             "Interactive input is not possible (stdin is empty). "
             "Internet access may be disabled; if the network is unreachable, do not retry downloads. "
+            "Python packages are preinstalled. "
+            "Installing more is usually not possible. "
             "On timeout or shell restart the result contains an additional 'error' field."
         )
     )

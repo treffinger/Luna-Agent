@@ -1,0 +1,8 @@
+Jinja2
+pandas
+pydantic
+pypdf
+pytest
+python-docx
+PyYAML
+ruff
