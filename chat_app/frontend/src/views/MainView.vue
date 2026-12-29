@@ -19,10 +19,10 @@ import { useUpdate } from "../composables/useUpdate.js";
 
 const { logout } = useSession();
 const { handlers: chatHandlers, messages, newReplies, status, isCallActive, addUserMessage, markAnswered } = useChat();
-const { handlers: subagentHandlers, subagents, busySubagents } = useSubagents();
+const { handlers: subagentHandlers, subagents } = useSubagents();
 const { handlers: mcpHandlers } = useMcpServers();
 const { hasUserMessage } = useEventStream({ ...chatHandlers, ...subagentHandlers, ...mcpHandlers });
-const mood = useAvatarMood({ newReplies, status, busySubagents, isCallActive });
+const mood = useAvatarMood({ newReplies, status, subagents, isCallActive });
 const { refresh: refreshNotifications } = useNotifications();
 const { update, check: checkForUpdate } = useUpdate();
 

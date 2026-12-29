@@ -2,18 +2,26 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 
 const SLEEP_AFTER_MS = 5 * 60_000;
 const MIN_HOLD_MS = 1_000;
+const LAPTOP_LINGER_MS = 5_000;
 
-export function useAvatarMood({ newReplies, status, busySubagents, isCallActive }) {
+export function useAvatarMood({ newReplies, status, subagents, isCallActive }) {
   const asleep = ref(false);
+  const atLaptop = ref(false);
   let sleepTimeout;
   let holdTimeout;
+  let laptopTimeout;
   let shownAt = 0;
+
+  const actions = computed(() => [
+    ...(status.value ? [status.value] : []),
+    ...subagents.value.filter(({ busy }) => busy).map(({ action }) => action ?? "thinking"),
+  ]);
+  const usesTool = computed(() => actions.value.some((action) => action !== "thinking"));
 
   const activity = computed(() => {
     if (isCallActive.value) return "phone";
-    if (status.value === "thinking") return "thinking";
-    if (status.value || busySubagents.value) return "neutral";
-    return null;
+    if (!actions.value.length) return null;
+    return usesTool.value || atLaptop.value ? "working" : "thinking";
   });
 
   const target = computed(() => activity.value ?? (asleep.value ? "sleeping" : "happy"));
@@ -31,6 +39,12 @@ export function useAvatarMood({ newReplies, status, busySubagents, isCallActive 
     shownAt = Date.now();
   }
 
+  watch(usesTool, (active) => {
+    clearTimeout(laptopTimeout);
+    if (active) atLaptop.value = true;
+    else laptopTimeout = setTimeout(() => (atLaptop.value = false), LAPTOP_LINGER_MS);
+  });
+
   watch([activity, newReplies], stayAwake, { immediate: true });
 
   watch(target, (next) => {
@@ -43,6 +57,7 @@ export function useAvatarMood({ newReplies, status, busySubagents, isCallActive 
   onBeforeUnmount(() => {
     clearTimeout(sleepTimeout);
     clearTimeout(holdTimeout);
+    clearTimeout(laptopTimeout);
   });
 
   return mood;
