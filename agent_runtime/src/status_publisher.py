@@ -16,13 +16,13 @@ class StatusPublisher:
         self,
         message_broker: MessageBroker,
         snapshot: Callable[[], list[Subagent]],
-        orchestrator_current_action: Callable[[], Action | None],
+        orchestrator_visible_action: Callable[[], Action | None],
         is_call_active: Callable[[], bool],
         mcp_server_states: Callable[[], list[McpServerState]],
     ) -> None:
         self._message_broker = message_broker
         self._snapshot = snapshot
-        self._orchestrator_current_action = orchestrator_current_action
+        self._orchestrator_visible_action = orchestrator_visible_action
         self._is_call_active = is_call_active
         self._mcp_server_states = mcp_server_states
         self._changed = Event()
@@ -49,12 +49,13 @@ class StatusPublisher:
                     agent_id=subagent.agent_id,
                     user_facing_title=subagent.user_facing_title,
                     busy=subagent.agent.is_busy,
+                    action=subagent.agent.current_action,
                     views=subagent.observer.views,
                 )
                 for subagent in self._snapshot()
             ]
         )
-        status = OrchestratorStatus(action=self._orchestrator_current_action())
+        status = OrchestratorStatus(action=self._orchestrator_visible_action())
         call = CallActivity(active=self._is_call_active())
         self._message_broker.publish_status(activity, TTL_SECONDS)
         self._message_broker.publish_status(status, TTL_SECONDS)

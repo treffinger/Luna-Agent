@@ -84,7 +84,7 @@ class Supervisor:
         self._status_publisher = StatusPublisher(
             self._message_broker,
             self.list_active_subagents,
-            self.get_orchestrator_current_action,
+            self.get_orchestrator_visible_action,
             lambda: self._call_manager is not None and self._call_manager.is_call_active,
             lambda: self._mcp_servers.states(),
         )
@@ -304,9 +304,9 @@ class Supervisor:
                 active.append(subagent)
         return active
 
-    def get_orchestrator_current_action(self) -> Action | None:
-        if not self._orchestrator:
-            return
+    def get_orchestrator_visible_action(self) -> Action | None:
+        if not self._orchestrator or not self._orchestrator.is_handling_message:
+            return None
         return self._orchestrator.current_action
 
     def delete_hook(self, agent_id: str) -> bool:

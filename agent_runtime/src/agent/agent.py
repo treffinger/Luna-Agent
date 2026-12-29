@@ -61,6 +61,10 @@ class Agent:
         return self._activity.current_action
 
     @property
+    def is_handling_message(self) -> bool:
+        return self._activity.is_handling_message
+
+    @property
     def is_busy(self) -> bool:
         return self._activity.is_busy
 
@@ -154,7 +158,7 @@ class Agent:
                 continue
 
             if not isinstance(message, TriggerEvent):
-                self._activity.report_actions()
+                self._activity.set_handling_message()
 
             self._history.append(UserMessage(content=ContextRenderer.render_user_message(message)))
 
