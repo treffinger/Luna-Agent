@@ -198,13 +198,13 @@
       transparent);
 
   @variant md {
-    --fade-start: 11.75rem;
-    --fade-end: 15.25rem;
+    --fade-start: 10rem;
+    --fade-end: 13.5rem;
   }
 
   @variant roomy {
-    --fade-start: 13.5rem;
-    --fade-end: 17rem;
+    --fade-start: 11.75rem;
+    --fade-end: 15.25rem;
   }
 }
 
