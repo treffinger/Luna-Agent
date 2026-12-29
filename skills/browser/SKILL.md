@@ -3,15 +3,28 @@ name: "browser"
 description: How to search the web and read pages quickly with the browser tools, and where the files they create end up. Read it before you research something on the web, take screenshots, save PDFs or download files with the browser.
 ---
 
+# Choosing the right tool
+
+The browser tools (`browser_*`) are slow and expensive. Check your tool list for other tools that search the web or return the content of a page as text.
+
+If you have such tools, use them first for searching and for reading pages. Use the browser only for what they cannot do:
+
+- clicking, filling in forms or logging in
+- seeing what a page looks like, or taking screenshots
+- saving PDFs or downloading files
+- pages for which the text tool fails or returns incomplete or outdated content
+
+Switch to the browser only for the page that needs it, and open its address directly instead of repeating the search there. If you have no such tools, do everything with the browser.
+
 # Working with web pages
 
 ## Searching
 
-- Use a search engine to find pages. Do not open addresses you only remember or guess: they may be outdated, wrong or belong to someone else.
+- Without a text-based search tool, use a search engine in the browser to find pages. Do not open addresses you only remember or guess: they may be outdated, wrong or belong to someone else.
 - If a page answers with a captcha, 403 or 429, do not try to get around it. Use another source.
 - Do not fetch web pages from the terminal: the workspace normally has no internet access.
 
-## Reading pages
+## Reading pages in the browser
 
 - `browser_navigate` may return only a link to the snapshot. Call `browser_snapshot` to see the page, on large pages with `depth` or `target`, or look for a text with `browser_find`.
 - To extract data, call `browser_evaluate` **without** `filename`: the result then comes back directly. With a `filename` you need a second call to read the file, so use it only for results that are too large to return.
