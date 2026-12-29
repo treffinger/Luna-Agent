@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-Action = Literal["thinking", "terminal", "browser", "working"]
+from .action import Action
 
 
 class OrchestratorStatus(BaseModel):
